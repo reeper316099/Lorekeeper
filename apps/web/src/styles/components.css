@@ -742,6 +742,20 @@
 .select-wrap.inline {
   display: inline-block;
 }
+/* small controls for toolbars */
+.input.sm,
+.select.sm {
+  min-height: 30px;
+  height: 30px;
+  padding-block: 0;
+  font-size: var(--fs-small);
+}
+.select.sm {
+  padding-right: var(--space-7);
+}
+.select-wrap .select.sm + .select-caret {
+  right: var(--space-2);
+}
 /* compact pill select used inside table rows */
 .select.inline {
   width: auto;
@@ -1105,7 +1119,7 @@ input[type='checkbox']:hover:not(:checked) {
   background: var(--surface);
 }
 
-.sheet {
+.side-sheet {
   position: fixed;
   top: 0;
   bottom: 0;
@@ -1116,17 +1130,17 @@ input[type='checkbox']:hover:not(:checked) {
   background: var(--surface);
   box-shadow: var(--shadow-floating);
 }
-.sheet.right {
+.side-sheet.right {
   right: 0;
   border-left: 1px solid var(--border);
   animation: lk-slide-left var(--dur-slow) var(--ease-out);
 }
-.sheet.left {
+.side-sheet.left {
   left: 0;
   border-right: 1px solid var(--border);
   animation: lk-slide-right var(--dur-slow) var(--ease-out);
 }
-.sheet:focus-visible {
+.side-sheet:focus-visible {
   box-shadow: var(--shadow-floating);
 }
 .side-sheet-head {

@@ -12,11 +12,15 @@ import { useUI } from '../../lib/store';
 import { IconButton } from './Button';
 import { Icon, type IconName } from './Icon';
 
-/** Close on Escape while mounted. */
+/** Close on Escape while mounted (unless an open popover inside handles it first). */
 function useEscape(onClose: () => void, active = true) {
   useEffect(() => {
     if (!active) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const key = (e: KeyboardEvent) =>
+      e.key === 'Escape' &&
+      !e.defaultPrevented &&
+      !(e.target as HTMLElement | null)?.closest?.('.pop') &&
+      onClose();
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [onClose, active]);

@@ -5,6 +5,20 @@ import { api, get } from '../lib/api';
 import { useMeta, useScales, useSettings, useQueryClientInvalidate } from '../lib/queries';
 import { getBridge } from '../lib/bridge';
 import { useUI } from '../lib/store';
+import {
+  Badge,
+  Button,
+  Card,
+  Field,
+  Icon,
+  Input,
+  Modal,
+  PageHeader,
+  Segmented,
+  Select,
+  Skeleton,
+  type IconName,
+} from './ui';
 
 const ACCENTS = [
   '#ff6b3d',
@@ -55,13 +69,15 @@ export function useSyncSettings() {
 function AniListData() {
   const qc = useQueryClient();
   const toast = useUI((s) => s.toast);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
   const stats = useQuery({
     queryKey: ['anilist', 'cache'],
     queryFn: () => get<{ files: number; bytes: number }>('/anilist/cache'),
   });
   const mb = ((stats.data?.bytes ?? 0) / 1024 / 1024).toFixed(1);
   const clear = async () => {
-    if (!confirm('Delete cached AniList data? Covers of matched titles are kept.')) return;
+    setBusy(true);
     try {
       const r = await api<{ files: number; coversRemoved: number }>('POST', '/anilist/cache/clear');
       void qc.invalidateQueries({ queryKey: ['anilist'] });
@@ -71,26 +87,68 @@ function AniListData() {
       });
     } catch (e) {
       toast({ tone: 'error', message: (e as Error).message });
+    } finally {
+      setBusy(false);
+      setConfirming(false);
     }
   };
   return (
-    <section className="dcard">
-      <header>
-        <h3>AniList data</h3>
-      </header>
-      <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-        Cached responses and artwork speed things up and work offline. Unmatching a title deletes
-        its cover and cached data automatically.
-      </div>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <span>{stats.data ? `${stats.data.files} files · ${mb} MB cached` : '…'}</span>
-        <button className="btn" onClick={() => void clear()}>
+    <Card
+      title="AniList data"
+      icon="link"
+      description="Cached responses and artwork speed things up and work offline. Unmatching a title deletes its cover and cached data automatically."
+    >
+      <div className="setting-row">
+        <span className="setting-value">
+          {stats.data ? (
+            <>
+              <strong>{stats.data.files}</strong> files · <strong>{mb} MB</strong> cached
+            </>
+          ) : (
+            <Skeleton width={160} height={16} />
+          )}
+        </span>
+        <Button icon="trash" onClick={() => setConfirming(true)} disabled={!stats.data?.files}>
           Clear AniList cache
-        </button>
+        </Button>
       </div>
-    </section>
+      {confirming && (
+        <Modal
+          size="sm"
+          title="Clear the AniList cache?"
+          description="Cached responses are deleted. Covers of matched titles are kept."
+          onClose={() => setConfirming(false)}
+          footer={
+            <>
+              <Button onClick={() => setConfirming(false)}>Cancel</Button>
+              <Button
+                variant="danger"
+                className="solid"
+                loading={busy}
+                onClick={() => void clear()}
+              >
+                Clear cache
+              </Button>
+            </>
+          }
+        >
+          <p className="card-empty">
+            {stats.data?.files} files · {mb} MB will be removed.
+          </p>
+        </Modal>
+      )}
+    </Card>
   );
 }
+
+const SECTIONS: { id: string; label: string; icon: IconName }[] = [
+  { id: 'set-appearance', label: 'Appearance', icon: 'palette' },
+  { id: 'set-fields', label: 'Field labels', icon: 'edit' },
+  { id: 'set-labels', label: 'Status & score labels', icon: 'tag' },
+  { id: 'set-backups', label: 'Backups', icon: 'backup' },
+  { id: 'set-anilist', label: 'AniList data', icon: 'link' },
+  { id: 'set-data', label: 'Data folder', icon: 'folder' },
+];
 
 export function SettingsPage() {
   const { theme, accent, density, set } = useUI();
@@ -102,10 +160,13 @@ export function SettingsPage() {
   const qc = useQueryClient();
   const toast = useUI((s) => s.toast);
   const [draft, setDraft] = useState<Scales | null>(null);
+  const [savingScales, setSavingScales] = useState(false);
+  const [moving, setMoving] = useState(false);
   useEffect(() => {
     if (scales) setDraft(scales);
   }, [scales]);
   const bridge = getBridge();
+  const dirty = !!draft && !!scales && JSON.stringify(draft) !== JSON.stringify(scales);
 
   const appearance = (patch: {
     theme?: typeof theme;
@@ -117,259 +178,398 @@ export function SettingsPage() {
   };
   const saveScales = async () => {
     if (!draft) return;
+    setSavingScales(true);
     try {
       await api('PUT', '/scales', draft);
       void qc.invalidateQueries({ queryKey: ['scales'] });
       toast({ tone: 'success', message: 'Labels saved' });
     } catch (e) {
       toast({ tone: 'error', message: (e as Error).message });
+    } finally {
+      setSavingScales(false);
     }
   };
   if (!settings)
     return (
       <div className="page-pad">
-        <div className="skeleton" style={{ height: 80 }} />
+        <div className="screen narrow" aria-busy="true">
+          <Skeleton height={40} width={220} />
+          <Skeleton height={220} radius={16} />
+          <Skeleton height={160} radius={16} />
+        </div>
       </div>
     );
 
   return (
-    <div className="page-pad" style={{ maxWidth: 760, display: 'grid', gap: 22 }}>
-      <h1>Settings</h1>
-
-      <section className="dcard">
-        <header>
-          <h3>Appearance</h3>
-        </header>
-        <div className="field">
-          <span className="label">Theme</span>
-          <div className="seg" role="group" aria-label="Theme" style={{ justifySelf: 'start' }}>
-            {(['dark', 'light', 'system'] as const).map((t) => (
-              <button key={t} aria-pressed={theme === t} onClick={() => appearance({ theme: t })}>
-                {t[0]!.toUpperCase() + t.slice(1)}
-              </button>
+    <div className="page-pad">
+      <div className="screen settings">
+        <PageHeader
+          title="Settings"
+          description="Appearance, labels, backups and where your data lives. Changes save as you make them."
+        />
+        <div className="settings-layout">
+          <nav className="settings-nav" aria-label="Settings sections">
+            {SECTIONS.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="settings-nav-item"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document
+                    .getElementById(sec.id)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                <Icon name={sec.icon} size={16} />
+                {sec.label}
+              </a>
             ))}
-          </div>
-        </div>
-        <div className="field">
-          <span className="label">Accent</span>
-          <div className="swatches">
-            {ACCENTS.map((c) => (
-              <button
-                key={c}
-                className="swatch"
-                aria-label={`Accent ${c}`}
-                aria-pressed={accent === c}
-                style={{ background: c }}
-                onClick={() => appearance({ accent: c })}
-              />
-            ))}
-            <input
-              type="color"
-              aria-label="Custom accent"
-              value={accent}
-              onChange={(e) => appearance({ accent: e.target.value })}
-              style={{ width: 28, height: 28, border: 0, background: 'none', padding: 0 }}
-            />
-          </div>
-        </div>
-        <div className="row2">
-          <div className="field">
-            <span className="label">Density</span>
-            <div className="seg" role="group" aria-label="Density" style={{ justifySelf: 'start' }}>
-              {(['comfortable', 'compact'] as const).map((d) => (
-                <button
-                  key={d}
-                  aria-pressed={density === d}
-                  onClick={() => appearance({ density: d })}
-                >
-                  {d[0]!.toUpperCase() + d.slice(1)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="deflib">Default library</label>
-            <select
-              id="deflib"
-              className="select"
-              value={settings.defaultLibrary}
-              onChange={(e) =>
-                void save({ defaultLibrary: e.target.value as Settings['defaultLibrary'] })
-              }
-            >
-              <option value="all">All</option>
-              <option value="reading">Reading</option>
-              <option value="watching">Watching</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <section className="dcard">
-        <header>
-          <h3>Field labels</h3>
-        </header>
-        <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-          Rename the three note fields. “Extra notes 1” defaults to “Left off” and shows on cards.
-        </div>
-        {(['general', 'extra1', 'extra2'] as const).map((k) => (
-          <div className="field" key={k}>
-            <label htmlFor={`lbl-${k}`}>
-              {{ general: 'General notes', extra1: 'Extra notes 1', extra2: 'Extra notes 2' }[k]}
-            </label>
-            <input
-              id={`lbl-${k}`}
-              className="input"
-              defaultValue={settings.labelOverrides[k] ?? ''}
-              placeholder={{ general: 'Notes', extra1: 'Left off', extra2: 'Extra notes' }[k]}
-              onBlur={(e) => {
-                const v = e.target.value.trim();
-                const next = { ...settings.labelOverrides };
-                if (v) next[k] = v;
-                else delete next[k];
-                void save({ labelOverrides: next });
-              }}
-            />
-          </div>
-        ))}
-      </section>
-
-      {draft &&
-        (['reading', 'watching'] as const).map((lib) => (
-          <section className="dcard" key={lib}>
-            <header>
-              <h3>{lib === 'reading' ? 'Reading' : 'Watching'} labels</h3>
-            </header>
-            <div className="row2">
-              <div className="field">
-                <span className="label">Status names</span>
-                {STATUSES.map((s) => (
-                  <input
-                    key={s}
-                    className="input"
-                    aria-label={`${lib} ${s} label`}
-                    value={draft[lib].statusLabels[s] ?? ''}
+          </nav>
+          <div className="settings-body">
+            <section id="set-appearance">
+              <Card title="Appearance" icon="palette">
+                <div className="setting">
+                  <div className="setting-text">
+                    <span className="setting-label">Theme</span>
+                    <span className="setting-desc">
+                      System follows your computer's light/dark setting.
+                    </span>
+                  </div>
+                  <Segmented
+                    label="Theme"
+                    value={theme}
+                    onChange={(t) => appearance({ theme: t })}
+                    options={[
+                      { value: 'dark', label: 'Dark', icon: 'moon' },
+                      { value: 'light', label: 'Light', icon: 'sun' },
+                      { value: 'system', label: 'System', icon: 'settings' },
+                    ]}
+                  />
+                </div>
+                <div className="setting">
+                  <div className="setting-text">
+                    <span className="setting-label">Accent</span>
+                    <span className="setting-desc">Buttons, highlights and the active page.</span>
+                  </div>
+                  <div className="swatches">
+                    {ACCENTS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className="swatch"
+                        aria-label={`Accent ${c}`}
+                        aria-pressed={accent.toLowerCase() === c}
+                        style={{ background: c }}
+                        onClick={() => appearance({ accent: c })}
+                      />
+                    ))}
+                    <label
+                      className="color-dot custom-accent"
+                      style={{ background: accent }}
+                      title="Custom colour"
+                    >
+                      <input
+                        type="color"
+                        aria-label="Custom accent"
+                        value={accent}
+                        onChange={(e) => appearance({ accent: e.target.value })}
+                      />
+                      <Icon name="plus" size={14} />
+                    </label>
+                  </div>
+                </div>
+                <div className="setting">
+                  <div className="setting-text">
+                    <span className="setting-label">Density</span>
+                    <span className="setting-desc">
+                      Compact fits more rows in the library table.
+                    </span>
+                  </div>
+                  <Segmented
+                    label="Density"
+                    value={density}
+                    onChange={(d) => appearance({ density: d })}
+                    options={[
+                      { value: 'comfortable', label: 'Comfortable' },
+                      { value: 'compact', label: 'Compact' },
+                    ]}
+                  />
+                </div>
+                <div className="setting">
+                  <div className="setting-text">
+                    <label className="setting-label" htmlFor="deflib">
+                      Default library
+                    </label>
+                    <span className="setting-desc">
+                      What the library shows when you open the app.
+                    </span>
+                  </div>
+                  <Select
+                    id="deflib"
+                    value={settings.defaultLibrary}
                     onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        [lib]: {
-                          ...draft[lib],
-                          statusLabels: { ...draft[lib].statusLabels, [s]: e.target.value },
-                        },
-                      })
+                      void save({ defaultLibrary: e.target.value as Settings['defaultLibrary'] })
                     }
-                  />
+                  >
+                    <option value="all">All</option>
+                    <option value="reading">Reading</option>
+                    <option value="watching">Watching</option>
+                  </Select>
+                </div>
+              </Card>
+            </section>
+
+            <section id="set-fields">
+              <Card
+                title="Field labels"
+                icon="edit"
+                description="Rename the three note fields. “Extra notes 1” defaults to “Left off” and shows on cards."
+              >
+                <div className="settings-grid">
+                  {(['general', 'extra1', 'extra2'] as const).map((k) => (
+                    <Field
+                      key={k}
+                      label={
+                        {
+                          general: 'General notes',
+                          extra1: 'Extra notes 1',
+                          extra2: 'Extra notes 2',
+                        }[k]
+                      }
+                    >
+                      {(a) => (
+                        <Input
+                          {...a}
+                          defaultValue={settings.labelOverrides[k] ?? ''}
+                          placeholder={
+                            { general: 'Notes', extra1: 'Left off', extra2: 'Extra notes' }[k]
+                          }
+                          onBlur={(e) => {
+                            const v = e.target.value.trim();
+                            const next = { ...settings.labelOverrides };
+                            if (v) next[k] = v;
+                            else delete next[k];
+                            void save({ labelOverrides: next });
+                          }}
+                        />
+                      )}
+                    </Field>
+                  ))}
+                </div>
+              </Card>
+            </section>
+
+            <section id="set-labels" className="stack">
+              {draft &&
+                (['reading', 'watching'] as const).map((lib) => (
+                  <Card
+                    key={lib}
+                    title={`${lib === 'reading' ? 'Reading' : 'Watching'} labels`}
+                    icon={lib === 'reading' ? 'book' : 'video'}
+                  >
+                    <div className="row2 labels-grid">
+                      <fieldset className="label-set">
+                        <legend className="field-label">Status names</legend>
+                        {STATUSES.map((st) => (
+                          <div key={st} className="label-input">
+                            <span
+                              className="cat-dot"
+                              style={{ background: `var(--status-${st})` }}
+                              aria-hidden="true"
+                            />
+                            <Input
+                              className="sm"
+                              aria-label={`${lib} ${st} label`}
+                              value={draft[lib].statusLabels[st] ?? ''}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  [lib]: {
+                                    ...draft[lib],
+                                    statusLabels: {
+                                      ...draft[lib].statusLabels,
+                                      [st]: e.target.value,
+                                    },
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                        ))}
+                      </fieldset>
+                      <fieldset className="label-set">
+                        <legend className="field-label">Score labels (1 → 10)</legend>
+                        {draft[lib].scoreLabels.map((l, i) => (
+                          <div key={i} className="label-input">
+                            <span className="label-num t-num" aria-hidden="true">
+                              {i + 1}
+                            </span>
+                            <Input
+                              className="sm"
+                              aria-label={`${lib} score ${i + 1} label`}
+                              value={l}
+                              onChange={(e) => {
+                                const next = [...draft[lib].scoreLabels];
+                                next[i] = e.target.value;
+                                setDraft({ ...draft, [lib]: { ...draft[lib], scoreLabels: next } });
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </fieldset>
+                    </div>
+                  </Card>
                 ))}
-              </div>
-              <div className="field">
-                <span className="label">Score labels (1 → 10)</span>
-                {draft[lib].scoreLabels.map((l, i) => (
-                  <input
-                    key={i}
-                    className="input"
-                    aria-label={`${lib} score ${i + 1} label`}
-                    value={l}
-                    onChange={(e) => {
-                      const next = [...draft[lib].scoreLabels];
-                      next[i] = e.target.value;
-                      setDraft({ ...draft, [lib]: { ...draft[lib], scoreLabels: next } });
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </section>
-        ))}
-      {draft && (
-        <div>
-          <button className="btn primary" onClick={() => void saveScales()}>
-            Save label sets
-          </button>
+              {draft && (
+                <div className={`save-bar ${dirty ? 'is-dirty' : ''}`}>
+                  <span className="save-bar-text">
+                    {dirty ? (
+                      <>
+                        <Icon name="info" size={16} /> Unsaved label changes
+                      </>
+                    ) : (
+                      <>
+                        <Icon name="check-circle" size={16} /> Labels are up to date
+                      </>
+                    )}
+                  </span>
+                  {dirty && (
+                    <Button variant="ghost" onClick={() => scales && setDraft(scales)}>
+                      Discard
+                    </Button>
+                  )}
+                  <Button
+                    variant="primary"
+                    loading={savingScales}
+                    disabled={!dirty}
+                    onClick={() => void saveScales()}
+                  >
+                    Save label sets
+                  </Button>
+                </div>
+              )}
+            </section>
+
+            <section id="set-backups">
+              <Card
+                title="Backups"
+                icon="backup"
+                description="Snapshots are kept in your data folder."
+              >
+                <div className="settings-grid">
+                  <Field label="Keep the last" hint="Older backups are removed automatically.">
+                    {(a) => (
+                      <Input
+                        {...a}
+                        type="number"
+                        min={1}
+                        defaultValue={settings.backup.keep}
+                        onBlur={(e) =>
+                          void save({
+                            backup: {
+                              ...settings.backup,
+                              keep: Math.max(1, Number(e.target.value) || 20),
+                            },
+                          })
+                        }
+                      />
+                    )}
+                  </Field>
+                  <Field label="Back up on launch if older than (hours)">
+                    {(a) => (
+                      <Input
+                        {...a}
+                        type="number"
+                        min={0}
+                        defaultValue={settings.backup.onLaunchHours}
+                        onBlur={(e) =>
+                          void save({
+                            backup: {
+                              ...settings.backup,
+                              onLaunchHours: Math.max(0, Number(e.target.value) || 6),
+                            },
+                          })
+                        }
+                      />
+                    )}
+                  </Field>
+                </div>
+              </Card>
+            </section>
+
+            <section id="set-anilist">
+              <AniListData />
+            </section>
+
+            <section id="set-data">
+              <Card title="Data folder" icon="folder">
+                <code className="data-path">{meta?.dataDir ?? '…'}</code>
+                <div className="row">
+                  <Button
+                    icon="folder-open"
+                    disabled={!bridge?.openDataDir}
+                    onClick={() => bridge?.openDataDir?.()}
+                    title={bridge?.openDataDir ? undefined : 'Available in the desktop app'}
+                  >
+                    Open data folder
+                  </Button>
+                  <Button
+                    icon="swap"
+                    disabled={!bridge}
+                    title={bridge ? undefined : 'Available in the desktop app'}
+                    onClick={() => setMoving(true)}
+                  >
+                    Change folder…
+                  </Button>
+                </div>
+                <p className="card-empty">
+                  Lorekeeper {meta?.appVersion} · data schema v{meta?.schemaVersion}. Everything
+                  stays on this computer.
+                </p>
+              </Card>
+            </section>
+          </div>
         </div>
+      </div>
+      {moving && bridge && (
+        <Modal
+          title="Change the data folder"
+          description="Choose a folder next. Should your current library come with you?"
+          onClose={() => setMoving(false)}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setMoving(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  setMoving(false);
+                  void bridge.chooseDataDir(false);
+                }}
+              >
+                Start empty
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setMoving(false);
+                  void bridge.chooseDataDir(true);
+                }}
+              >
+                Copy my data
+              </Button>
+            </>
+          }
+        >
+          <p className="card-empty">
+            <Badge tone="info" icon="info">
+              Safe either way
+            </Badge>{' '}
+            “Start empty” leaves your current data where it is, so you can switch back later.
+          </p>
+        </Modal>
       )}
-
-      <section className="dcard">
-        <header>
-          <h3>Backups</h3>
-        </header>
-        <div className="row2">
-          <div className="field">
-            <label htmlFor="keep">Keep the last</label>
-            <input
-              id="keep"
-              className="input"
-              type="number"
-              min={1}
-              defaultValue={settings.backup.keep}
-              onBlur={(e) =>
-                void save({
-                  backup: { ...settings.backup, keep: Math.max(1, Number(e.target.value) || 20) },
-                })
-              }
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="hrs">Backup on launch if older than (hours)</label>
-            <input
-              id="hrs"
-              className="input"
-              type="number"
-              min={0}
-              defaultValue={settings.backup.onLaunchHours}
-              onBlur={(e) =>
-                void save({
-                  backup: {
-                    ...settings.backup,
-                    onLaunchHours: Math.max(0, Number(e.target.value) || 6),
-                  },
-                })
-              }
-            />
-          </div>
-        </div>
-      </section>
-
-      <AniListData />
-
-      <section className="dcard">
-        <header>
-          <h3>Data</h3>
-        </header>
-        <div className="field">
-          <span className="label">Data folder</span>
-          <code className="truncate" style={{ userSelect: 'all' }}>
-            {meta?.dataDir ?? '…'}
-          </code>
-        </div>
-        <div>
-          <button
-            className="btn"
-            disabled={!bridge?.openDataDir}
-            onClick={() => bridge?.openDataDir?.()}
-            title={bridge?.openDataDir ? '' : 'Available in the desktop app'}
-          >
-            Open data folder
-          </button>{' '}
-          <button
-            className="btn"
-            disabled={!bridge}
-            title={bridge ? '' : 'Available in the desktop app'}
-            onClick={() => {
-              if (!bridge) return;
-              const copy = confirm(
-                'Copy your current data to the new folder?\n\nOK = copy it over, Cancel = start with an empty folder (your current data stays where it is).',
-              );
-              void bridge.chooseDataDir(copy);
-            }}
-          >
-            Change folder…
-          </button>
-        </div>
-        <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-          Lorekeeper {meta?.appVersion} · data schema v{meta?.schemaVersion}. Everything stays on
-          this computer.
-        </div>
-      </section>
     </div>
   );
 }

@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useFocusTrap } from '../lib/focus';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   emptyProgress,
@@ -21,7 +20,20 @@ import {
 } from '../lib/queries';
 import { useUI } from '../lib/store';
 import { AniListPanel } from './AniList';
-import { Cover, Icon } from './ui';
+import {
+  Badge,
+  Button,
+  Cover,
+  Field,
+  Icon,
+  IconButton,
+  Input,
+  ProgressBar,
+  Select,
+  Sheet,
+  Skeleton,
+  Textarea,
+} from './ui';
 import { ScoreSelect, StatusSelect } from './cells';
 
 function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
@@ -48,10 +60,12 @@ function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: string[])
         <span key={t} className="chip tag">
           {t}
           <button
+            type="button"
+            className="chip-x"
             aria-label={`Remove tag ${t}`}
             onClick={() => onChange(tags.filter((x) => x !== t))}
           >
-            ×
+            <Icon name="close" size={12} />
           </button>
         </span>
       ))}
@@ -69,10 +83,11 @@ function TagEditor({ tags, onChange }: { tags: string[]; onChange: (t: string[])
         onBlur={() => text.trim() && add(text)}
       />
       {suggestions.length > 0 && (
-        <div className="pop" style={{ top: '100%', width: '100%' }} role="listbox">
+        <div className="pop tag-suggest" role="listbox" aria-label="Tag suggestions">
           {suggestions.map((s) => (
             <button
               key={s.id}
+              type="button"
               className="pop-item"
               role="option"
               aria-selected="false"
@@ -119,120 +134,150 @@ function LinksEditor({ links, onChange }: { links: Link[]; onChange: (links: Lin
   };
 
   return (
-    <div className="field">
-      <span className="label">Links</span>
+    <div className="links-editor">
       {links.length === 0 && (
-        <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
+        <p className="card-empty">
           No links yet. Add a YouTube recap, a reading site, or any note.
-        </div>
+        </p>
       )}
-      <div style={{ display: 'grid', gap: 6 }}>
-        {links.map((l, i) => {
-          const label = l.label ?? l.url ?? l.raw ?? '';
-          return editing === i ? (
-            <form
-              key={i}
-              style={{ display: 'flex', gap: 6 }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                save(i);
-              }}
-            >
-              <input
-                className="input"
-                aria-label="Edit link"
-                value={draft}
-                autoFocus
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setEditing(null))}
-              />
-              <button className="btn sm primary">Save</button>
-              <button type="button" className="btn sm ghost" onClick={() => setEditing(null)}>
-                Cancel
-              </button>
-            </form>
-          ) : (
-            <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
-              <span
-                style={{ color: l.kind === 'youtube' ? 'var(--danger-ink)' : 'var(--text-muted)' }}
-              >
-                <Icon name={l.kind === 'youtube' ? 'bolt' : 'link'} size={15} />
-              </span>
-              {l.url ? (
-                <a
-                  href={l.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="truncate"
-                  style={{ color: 'var(--primary-text)' }}
-                  title={l.url}
-                >
-                  {label}
-                </a>
-              ) : (
-                <span className="truncate" title={label}>
-                  {label}
-                </span>
-              )}
-              {l.channel && <span className="chip">{l.channel}</span>}
-              {l.date && (
-                <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-                  {l.date}
-                </span>
-              )}
-              <span style={{ marginLeft: 'auto', display: 'flex', gap: 2, flex: 'none' }}>
-                <button
-                  className="btn ghost sm"
-                  aria-label={`Edit link ${label}`}
-                  onClick={() => {
-                    setDraft(l.raw ?? l.url ?? l.label ?? '');
-                    setEditing(i);
+      {links.length > 0 && (
+        <ul className="link-list">
+          {links.map((l, i) => {
+            const label = l.label ?? l.url ?? l.raw ?? '';
+            return editing === i ? (
+              <li key={i}>
+                <form
+                  className="link-edit"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    save(i);
                   }}
                 >
-                  Edit
-                </button>
-                <button
-                  className="btn ghost sm icon"
-                  aria-label={`Remove link ${label}`}
-                  onClick={() => remove(i)}
-                >
-                  <Icon name="close" size={13} />
-                </button>
-              </span>
-            </div>
-          );
-        })}
-      </div>
+                  <Input
+                    aria-label="Edit link"
+                    className="sm"
+                    value={draft}
+                    autoFocus
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setEditing(null);
+                      }
+                    }}
+                  />
+                  <Button type="submit" size="sm" variant="primary">
+                    Save
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
+                    Cancel
+                  </Button>
+                </form>
+              </li>
+            ) : (
+              <li key={i} className="link-row">
+                <span className={`link-icon ${l.kind === 'youtube' ? 'yt' : ''}`}>
+                  <Icon name={l.kind === 'youtube' ? 'video' : 'link'} size={15} />
+                </span>
+                <span className="link-text">
+                  {l.url ? (
+                    <a
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="truncate"
+                      title={l.url}
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <span className="truncate" title={label}>
+                      {label}
+                    </span>
+                  )}
+                  {(l.channel || l.date) && (
+                    <span className="link-meta">
+                      {l.channel && <Badge>{l.channel}</Badge>}
+                      {l.date && <span>{l.date}</span>}
+                    </span>
+                  )}
+                </span>
+                <span className="link-actions">
+                  <IconButton
+                    icon="edit"
+                    size="sm"
+                    label={`Edit link ${label}`}
+                    onClick={() => {
+                      setDraft(l.raw ?? l.url ?? l.label ?? '');
+                      setEditing(i);
+                    }}
+                  />
+                  <IconButton
+                    icon="close"
+                    size="sm"
+                    label={`Remove link ${label}`}
+                    onClick={() => remove(i)}
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <form
-        style={{ display: 'flex', gap: 6 }}
+        className="link-add"
         onSubmit={(e) => {
           e.preventDefault();
           add();
         }}
       >
-        <select
-          className="select"
-          style={{ width: 'auto' }}
+        <Select
           aria-label="Link type"
+          className="sm"
           value={hint}
           onChange={(e) => setHint(e.target.value as LinkHint)}
         >
           <option value="site">Website</option>
           <option value="youtube">YouTube</option>
           <option value="other">Other</option>
-        </select>
-        <input
-          className="input"
+        </Select>
+        <Input
           aria-label="Add a link"
+          className="sm"
           placeholder="Paste a link or note…"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <button className="btn sm" disabled={!text.trim()}>
+        <Button type="submit" size="sm" icon="plus" disabled={!text.trim()}>
           Add
-        </button>
+        </Button>
       </form>
     </div>
+  );
+}
+
+function Section({
+  title,
+  icon,
+  children,
+  action,
+}: {
+  title: string;
+  icon: Parameters<typeof Icon>[0]['name'];
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <section className="d-section">
+      <header className="d-section-head">
+        <h3>
+          <Icon name={icon} size={15} /> {title}
+        </h3>
+        {action}
+      </header>
+      {children}
+    </section>
   );
 }
 
@@ -273,302 +318,289 @@ function Body({ entry }: { entry: Entry }) {
       patch({ notes: { [k]: notes[k]?.trim() ? notes[k] : null } });
   };
 
+  const canStep = !(entry.current.kind !== null && entry.current.number === null);
+  const close = () => set({ drawerId: null });
+
   return (
-    <>
-      <div className="drawer-head">
-        <Cover entry={entry} color={color} size={54} radius={10} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <input
-            className="input"
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'var(--text-lg)',
-              fontWeight: 600,
-              background: 'transparent',
-              border: '1px solid transparent',
-            }}
-            aria-label="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => title.trim() && title !== entry.title && patch({ title: title.trim() })}
-          />
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', paddingLeft: 10 }}>
-            <span
-              className="chip"
-              style={{ background: `color-mix(in oklab, ${color} 30%, transparent)` }}
-            >
-              <span className="cat-dot" style={{ background: color }} />
-              {look.catName(entry)}
-            </span>
-            <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-              {entry.mediaType !== 'unknown' ? entry.mediaType : entry.library}
-            </span>
-          </div>
-        </div>
-        <button
-          className="btn ghost icon"
-          aria-label="Toggle favorite"
-          aria-pressed={entry.favorite}
-          onClick={() => patch({ favorite: !entry.favorite })}
-          style={{ color: entry.favorite ? 'var(--warning)' : undefined }}
-        >
-          <Icon name="star" />
-        </button>
-        <button
-          className="btn ghost icon"
-          aria-label="Close"
-          onClick={() => set({ drawerId: null })}
-        >
-          <Icon name="close" />
-        </button>
-      </div>
-
-      <div className="drawer-body">
-        <div className="row2">
-          <div className="field">
-            <span className="label">Status</span>
-            <div>
-              <StatusSelect entry={entry} />
-            </div>
-          </div>
-          <div className="field">
-            <span className="label">Score</span>
-            <div>
-              <ScoreSelect entry={entry} />
-            </div>
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor="cat">Category</label>
-          <select
-            id="cat"
-            className="select"
-            value={entry.categoryId}
-            onChange={(e) =>
-              void api('POST', `/entries/${entry.id}/move`, { categoryId: e.target.value }).then(
-                () => invalidateAll(qc),
-              )
-            }
-          >
-            {sameLib.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="row2">
-          <div className="field">
-            <label htmlFor="cur">Currently on {units}</label>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                className="btn icon"
-                aria-label="Decrease"
-                disabled={entry.current.kind !== null && entry.current.number === null}
-                onClick={() => progress.mutate({ id: entry.id, body: { delta: -1 } })}
-              >
-                <Icon name="minus" size={14} />
-              </button>
-              <input
-                id="cur"
-                className="input"
-                value={cur}
-                onChange={(e) => setCur(e.target.value)}
-                onBlur={() => commitProgress(cur, 'current', entry.current.raw)}
-              />
-              <button
-                className="btn icon"
-                aria-label="Increase"
-                disabled={entry.current.kind !== null && entry.current.number === null}
-                onClick={() => {
-                  progress.mutate({ id: entry.id, body: { delta: 1 } });
-                  setCur(String((entry.current.number ?? 0) + 1));
-                }}
-              >
-                <Icon name="plus" size={14} />
-              </button>
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="yt">
-              {entry.library === 'reading' ? 'Watched on YouTube up to' : 'Watched until'}
-            </label>
+    <Sheet
+      label="Title details"
+      onClose={close}
+      header={
+        <div className="d-head">
+          <Cover entry={entry} color={color} size={64} radius={10} />
+          <div className="d-head-text">
             <input
-              id="yt"
-              className="input"
-              value={yt}
-              onChange={(e) => setYt(e.target.value)}
-              onBlur={() => commitProgress(yt, 'consumedUpTo', entry.consumedUpTo.raw)}
+              className="d-title"
+              aria-label="Title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => title.trim() && title !== entry.title && patch({ title: title.trim() })}
             />
+            <div className="d-meta">
+              <span className="cat-chip">
+                <span className="cat-dot" style={{ background: color }} aria-hidden="true" />
+                {look.catName(entry)}
+              </span>
+              <span className="d-meta-sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="d-meta-type">
+                {entry.mediaType !== 'unknown' ? entry.mediaType : entry.library}
+              </span>
+              {entry.season && (
+                <>
+                  <span className="d-meta-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>Season {entry.season}</span>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="d-head-actions">
+            <IconButton
+              icon="star"
+              filled={entry.favorite}
+              label="Toggle favorite"
+              aria-pressed={entry.favorite}
+              className={entry.favorite ? 'is-fav' : ''}
+              onClick={() => patch({ favorite: !entry.favorite })}
+            />
+            <IconButton icon="close" label="Close details" onClick={close} />
           </div>
         </div>
-        {behind > 0 && (
-          <div className="chip behind" style={{ alignSelf: 'flex-start' }}>
-            You’re {behind} {units}
-            {behind === 1 ? '' : 's'} ahead of the recap you watch
+      }
+      footer={
+        <>
+          <span className="d-updated">Updated {timeAgo(entry.updatedAt)}</span>
+          <div className="spacer" />
+          <Button
+            variant="danger"
+            icon="trash"
+            onClick={() => {
+              close();
+              del.mutate(entry);
+            }}
+          >
+            Delete
+          </Button>
+        </>
+      }
+    >
+      <div className="d-quick">
+        <div className="d-quick-row">
+          <div className="d-quick-item">
+            <span className="field-label">Status</span>
+            <StatusSelect entry={entry} />
           </div>
-        )}
-
-        <div className="row2">
-          <div className="field">
-            <label htmlFor="tot">Total {units}s</label>
-            <input
-              id="tot"
-              className="input"
-              type="number"
-              min={0}
-              defaultValue={entry.totalUnits ?? ''}
-              onBlur={(e) => {
-                const v = e.target.value ? Number(e.target.value) : null;
-                if (v !== entry.totalUnits) patch({ totalUnits: v });
+          <div className="d-quick-item">
+            <span className="field-label">Score</span>
+            <ScoreSelect entry={entry} />
+          </div>
+        </div>
+        <div className="d-progress">
+          <label className="field-label" htmlFor="cur">
+            Currently on {units}
+          </label>
+          <div className="d-stepper">
+            <IconButton
+              icon="minus"
+              variant="secondary"
+              label="Decrease"
+              disabled={!canStep}
+              onClick={() => {
+                progress.mutate({ id: entry.id, body: { delta: -1 } });
+                if (entry.current.number) setCur(String(entry.current.number - 1));
               }}
             />
+            <input
+              id="cur"
+              className="d-stepper-input t-num"
+              value={cur}
+              onChange={(e) => setCur(e.target.value)}
+              onBlur={() => commitProgress(cur, 'current', entry.current.raw)}
+              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            />
+            <IconButton
+              icon="plus"
+              variant="primary"
+              label="Increase"
+              disabled={!canStep}
+              onClick={() => {
+                progress.mutate({ id: entry.id, body: { delta: 1 } });
+                setCur(String((entry.current.number ?? 0) + 1));
+              }}
+            />
+            <span className="d-of t-num">
+              of {entry.totalUnits ?? '?'} {units}s
+            </span>
           </div>
-          {entry.library === 'watching' && (
-            <div className="field">
-              <label htmlFor="season">Season</label>
-              <input
-                id="season"
-                className="input"
-                defaultValue={entry.season ?? ''}
-                onBlur={(e) => {
-                  const v = e.target.value.trim() || null;
-                  if (v !== entry.season) patch({ season: v });
-                }}
-              />
-            </div>
+          {entry.current.number !== null && entry.totalUnits ? (
+            <ProgressBar
+              value={entry.current.number}
+              max={entry.totalUnits}
+              label={`${units} progress`}
+            />
+          ) : null}
+          {behind > 0 && (
+            <Badge tone="warning" icon="clock">
+              You’re {behind} {units}
+              {behind === 1 ? '' : 's'} ahead of the recap you watch
+            </Badge>
           )}
         </div>
+      </div>
 
-        <div className="field">
-          <label htmlFor="src">
-            {entry.library === 'reading' ? 'Reading method' : 'Watch platform'}
-          </label>
-          <input
-            id="src"
-            className="input"
-            value={src}
-            placeholder="Comma separated"
-            onChange={(e) => setSrc(e.target.value)}
-            onBlur={() => {
-              const v = src
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean);
-              if (v.join() !== entry.sources.join()) patch({ sources: v });
-            }}
-          />
-        </div>
-
-        <div className="field">
-          <span className="label">Tags</span>
-          <TagEditor tags={entry.tags} onChange={(t) => patch({ tags: t })} />
-        </div>
-
-        {(['extra1', 'general', 'extra2'] as const).map((k) => (
-          <div className="field" key={k}>
-            <label htmlFor={`n-${k}`}>{look.noteLabel(k)}</label>
-            <textarea
-              id={`n-${k}`}
-              className="textarea"
-              value={notes[k] ?? ''}
-              onChange={(e) => setNotes({ ...notes, [k]: e.target.value })}
-              onBlur={() => saveNotes(k)}
-            />
-          </div>
-        ))}
-
-        <LinksEditor links={entry.links} onChange={(links) => patch({ links })} />
-
-        <AniListPanel entry={entry} />
-
-        <div className="field">
-          <span className="label">Activity</span>
-          <div className="timeline">
-            {activity.data?.length ? (
-              <ul>
-                {activity.data.slice(0, 12).map((a, i) => (
-                  <li key={i}>
-                    <span style={{ width: 70 }}>{timeAgo(a.at)}</span>
-                    <span>
-                      {a.kind === 'progress'
-                        ? `Progress ${String(a.from ?? '—')} → ${String(a.to ?? '—')}`
-                        : a.kind === 'status'
-                          ? `Status ${String(a.from ?? '—')} → ${String(a.to ?? '—')}`
-                          : a.kind}
-                    </span>
-                  </li>
+      <Section title="Details" icon="file">
+        <div className="d-grid">
+          <Field label="Category">
+            {(a) => (
+              <Select
+                {...a}
+                value={entry.categoryId}
+                onChange={(e) =>
+                  void api('POST', `/entries/${entry.id}/move`, {
+                    categoryId: e.target.value,
+                  }).then(() => invalidateAll(qc))
+                }
+              >
+                {sameLib.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
                 ))}
-              </ul>
-            ) : (
-              <span className="muted">No activity yet</span>
+              </Select>
             )}
-          </div>
+          </Field>
+          <Field label={entry.library === 'reading' ? 'Watched on YouTube up to' : 'Watched until'}>
+            {(a) => (
+              <Input
+                {...a}
+                value={yt}
+                onChange={(e) => setYt(e.target.value)}
+                onBlur={() => commitProgress(yt, 'consumedUpTo', entry.consumedUpTo.raw)}
+              />
+            )}
+          </Field>
+          <Field label={`Total ${units}s`}>
+            {(a) => (
+              <Input
+                {...a}
+                type="number"
+                min={0}
+                defaultValue={entry.totalUnits ?? ''}
+                onBlur={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null;
+                  if (v !== entry.totalUnits) patch({ totalUnits: v });
+                }}
+              />
+            )}
+          </Field>
+          {entry.library === 'watching' && (
+            <Field label="Season">
+              {(a) => (
+                <Input
+                  {...a}
+                  defaultValue={entry.season ?? ''}
+                  onBlur={(e) => {
+                    const v = e.target.value.trim() || null;
+                    if (v !== entry.season) patch({ season: v });
+                  }}
+                />
+              )}
+            </Field>
+          )}
+          <Field
+            className="d-wide"
+            label={entry.library === 'reading' ? 'Reading method' : 'Watch platform'}
+            hint="Comma separated"
+          >
+            {(a) => (
+              <Input
+                {...a}
+                value={src}
+                onChange={(e) => setSrc(e.target.value)}
+                onBlur={() => {
+                  const v = src
+                    .split(',')
+                    .map((x) => x.trim())
+                    .filter(Boolean);
+                  if (v.join() !== entry.sources.join()) patch({ sources: v });
+                }}
+              />
+            )}
+          </Field>
         </div>
-      </div>
+      </Section>
 
-      <div className="drawer-foot">
-        <span className="muted" style={{ fontSize: 'var(--text-xs)', alignSelf: 'center' }}>
-          Updated {timeAgo(entry.updatedAt)}
-        </span>
-        <div className="spacer" />
-        <button
-          className="btn danger"
-          onClick={() => {
-            set({ drawerId: null });
-            del.mutate(entry);
-          }}
-        >
-          <Icon name="trash" size={14} /> Delete
-        </button>
-      </div>
-    </>
+      <Section title="Tags" icon="tag">
+        <TagEditor tags={entry.tags} onChange={(t) => patch({ tags: t })} />
+      </Section>
+
+      <Section title="Notes" icon="edit">
+        {(['extra1', 'general', 'extra2'] as const).map((k) => (
+          <Field key={k} label={look.noteLabel(k)}>
+            {(a) => (
+              <Textarea
+                {...a}
+                value={notes[k] ?? ''}
+                onChange={(e) => setNotes({ ...notes, [k]: e.target.value })}
+                onBlur={() => saveNotes(k)}
+              />
+            )}
+          </Field>
+        ))}
+      </Section>
+
+      <Section title="Links" icon="link">
+        <LinksEditor links={entry.links} onChange={(links) => patch({ links })} />
+      </Section>
+
+      <AniListPanel entry={entry} />
+
+      <Section title="Activity" icon="activity">
+        {activity.data?.length ? (
+          <ol className="timeline">
+            {activity.data.slice(0, 12).map((a, i) => (
+              <li key={i}>
+                <span className="timeline-dot" aria-hidden="true" />
+                <span className="timeline-text">
+                  {a.kind === 'progress'
+                    ? `Progress ${String(a.from ?? '—')} → ${String(a.to ?? '—')}`
+                    : a.kind === 'status'
+                      ? `Status ${String(a.from ?? '—')} → ${String(a.to ?? '—')}`
+                      : a.kind}
+                </span>
+                <time className="timeline-time" dateTime={a.at}>
+                  {timeAgo(a.at)}
+                </time>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="card-empty">No activity yet</p>
+        )}
+      </Section>
+    </Sheet>
   );
 }
 
 export function Drawer() {
   const { drawerId, set } = useUI();
   const { data: entry, isError } = useEntry(drawerId);
-  const panelRef = useRef<HTMLElement>(null);
-  useFocusTrap(panelRef, !!drawerId);
-  useEffect(() => {
-    if (!drawerId) return;
-    const key = (e: KeyboardEvent) =>
-      e.key === 'Escape' &&
-      !(e.target as HTMLElement)?.closest?.('.pop') &&
-      set({ drawerId: null });
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [drawerId, set]);
   useEffect(() => {
     if (isError) set({ drawerId: null });
   }, [isError, set]);
   if (!drawerId) return null;
-  return (
-    <>
-      <div
-        className="scrim"
-        style={{ background: 'transparent', backdropFilter: 'none' }}
-        onClick={() => set({ drawerId: null })}
-      />
-      <aside
-        ref={panelRef}
-        className="drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Title details"
-        tabIndex={-1}
-      >
-        {entry ? (
-          <Body key={entry.id} entry={entry} />
-        ) : (
-          <div style={{ padding: 24 }}>
-            <div className="skeleton" style={{ height: 60 }} />
-          </div>
-        )}
-      </aside>
-    </>
-  );
+  if (!entry)
+    return (
+      <Sheet label="Title details" onClose={() => set({ drawerId: null })}>
+        <div className="d-loading" aria-busy="true">
+          <Skeleton height={88} radius={12} />
+          <Skeleton height={120} radius={12} />
+          <Skeleton height={220} radius={12} />
+        </div>
+      </Sheet>
+    );
+  return <Body key={entry.id} entry={entry} />;
 }

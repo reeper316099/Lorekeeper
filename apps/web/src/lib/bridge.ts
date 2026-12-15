@@ -1,7 +1,12 @@
-/** Native bridge exposed by the Electron preload. Undefined when running in a plain browser. */
+/**
+ * Native bridge the Wails desktop shell installs as `window.lorekeeper`.
+ * Undefined when the UI runs in a plain browser (dev server or e2e without the shell).
+ */
 export interface NativeBridge {
   baseUrl: string;
   token: string;
+  /** Optional separate origin for images (covers), when it differs from `baseUrl`. */
+  imageBase?: string;
   platform: string;
   openDataDir(): Promise<void>;
   chooseDataDir(copyExisting: boolean): Promise<{ ok: boolean }>;

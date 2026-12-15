@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { Empty, Icon } from './ui';
+import { Button, ErrorState } from './ui';
 
 /** Friendly "can't load" card for failed queries. A network failure usually means the background service stopped. */
 export function QueryError({
@@ -13,16 +13,20 @@ export function QueryError({
 }) {
   const offline = error instanceof TypeError; // fetch() rejects with TypeError when nothing answers
   return (
-    <div role="alert">
-      <Empty title={`Couldn’t load ${what}`} icon="close">
+    <div className="page-pad state-page">
+      <ErrorState
+        title={offline ? 'Lorekeeper’s service isn’t responding' : `Couldn’t load ${what}`}
+        icon={offline ? 'offline' : 'error'}
+        actions={
+          <Button variant="primary" icon="refresh" onClick={onRetry}>
+            Try again
+          </Button>
+        }
+      >
         {offline
-          ? 'Lorekeeper’s background service isn’t responding. Your data is safe on disk; try again in a moment, or restart the app.'
+          ? 'Your data is safe on disk. Try again in a moment, or restart the app.'
           : (error as Error)?.message || 'Something went wrong.'}
-        <br />
-        <button className="btn" style={{ marginTop: 12 }} onClick={onRetry}>
-          <Icon name="check" size={14} /> Try again
-        </button>
-      </Empty>
+      </ErrorState>
     </div>
   );
 }
@@ -45,21 +49,25 @@ export class ErrorBoundary extends Component<
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div role="alert">
-        <Empty title="This screen hit a problem" icon="close">
+      <div className="page-pad state-page">
+        <ErrorState
+          title="This screen hit a problem"
+          actions={
+            <>
+              <Button
+                variant="primary"
+                icon="refresh"
+                onClick={() => this.setState({ error: null })}
+              >
+                Try again
+              </Button>
+              <Button onClick={() => location.reload()}>Reload app</Button>
+            </>
+          }
+        >
           Nothing was lost; your data is stored safely on disk.
-          <br />
-          <code style={{ fontSize: 'var(--text-xs)' }}>{this.state.error.message}</code>
-          <br />
-          <span style={{ display: 'inline-flex', gap: 8, marginTop: 12 }}>
-            <button className="btn primary" onClick={() => this.setState({ error: null })}>
-              Try again
-            </button>
-            <button className="btn" onClick={() => location.reload()}>
-              Reload app
-            </button>
-          </span>
-        </Empty>
+          <code className="error-code">{this.state.error.message}</code>
+        </ErrorState>
       </div>
     );
   }

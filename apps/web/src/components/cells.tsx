@@ -69,12 +69,12 @@ export function ProgressCell({ entry, compact }: { entry: Entry; compact?: boole
       >
         <Icon name="minus" size={12} />
       </button>
-      <span title={entry.current.raw ?? 'No progress yet'}>
+      <span className="pc-value" title={entry.current.raw ?? 'No progress yet'}>
         <strong>{entry.current.raw ?? '—'}</strong>
-        {!compact && <span className="muted"> / {total ?? '?'}</span>}
+        {!compact && <span className="pc-total"> / {total ?? '?'}</span>}
       </span>
       <button
-        className="step"
+        className="step plus"
         aria-label="Increase progress"
         onClick={() => step(1)}
         disabled={locked}
@@ -82,8 +82,13 @@ export function ProgressCell({ entry, compact }: { entry: Entry; compact?: boole
         <Icon name="plus" size={12} />
       </button>
       {behind > 0 && (
-        <span className="chip behind" title="Your position is ahead of the recap/video you watch">
-          {behind} behind
+        <span
+          className="chip behind"
+          title={`${behind} behind: your position is ahead of the recap/video you watch`}
+        >
+          <Icon name="clock" size={11} />
+          {behind}
+          <span className="pc-behind-word"> behind</span>
         </span>
       )}
     </div>

@@ -90,6 +90,8 @@ interface UI {
   accent: string;
   density: 'comfortable' | 'compact';
   sidebarCollapsed: boolean;
+  /** Mobile slide-over navigation (not persisted). */
+  navOpen: boolean;
   route: Route;
   view: 'table' | 'grid';
   columns: ColumnKey[];
@@ -118,6 +120,7 @@ export const useUI = create<UI>()(
       accent: '#ff6b3d',
       density: 'comfortable',
       sidebarCollapsed: false,
+      navOpen: false,
       route: 'library',
       view: 'table',
       columns: ['category', 'status', 'score', 'progress', 'tags', 'leftOff'],

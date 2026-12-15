@@ -5,7 +5,7 @@ interface Bridge {
   token: string;
 }
 
-/** The Electron preload exposes `window.lorekeeper`; in a plain browser (dev) fall back to env. */
+/** The Wails shell exposes `window.lorekeeper`; in a plain browser (dev) fall back to env. */
 function bridge(): Bridge {
   const w = window as unknown as { lorekeeper?: Bridge };
   return (

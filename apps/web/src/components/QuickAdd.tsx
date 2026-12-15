@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { useLookup } from '../lib/helpers';
 import { invalidateAll } from '../lib/queries';
 import { useUI } from '../lib/store';
-import { Modal } from './ui';
+import { Button, Field, Input, Modal, Segmented, Select } from './ui';
 
 export function QuickAdd() {
   const { quickAdd, set, filters, toast } = useUI();
@@ -16,6 +16,7 @@ export function QuickAdd() {
   const [categoryId, setCategoryId] = useState('');
   const [status, setStatus] = useState<Status>('planned');
   const [busy, setBusy] = useState(false);
+  const [touched, setTouched] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export function QuickAdd() {
     const lib: Library = filters.library === 'watching' ? 'watching' : 'reading';
     setLibrary(lib);
     setTitle('');
+    setTouched(false);
     setStatus('planned');
   }, [quickAdd, filters.library]);
 
@@ -38,6 +40,7 @@ export function QuickAdd() {
   const close = () => set({ quickAdd: false });
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setTouched(true);
     if (!title.trim() || !categoryId) return;
     setBusy(true);
     try {
@@ -60,82 +63,80 @@ export function QuickAdd() {
     }
   };
 
+  const titleError = touched && !title.trim() ? 'Give the title a name.' : undefined;
   return (
-    <Modal title="Add a title" onClose={close}>
-      <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
-        <div className="field">
-          <label htmlFor="qa-title">Title</label>
-          <input
-            id="qa-title"
-            ref={ref}
-            className="input"
-            autoFocus
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="What are you tracking?"
-          />
-        </div>
-        <div className="seg" role="group" aria-label="Library" style={{ justifySelf: 'start' }}>
-          <button
-            type="button"
-            aria-pressed={library === 'reading'}
-            onClick={() => setLibrary('reading')}
+    <Modal
+      title="Add a title"
+      description="It lands in your library right away; fill in the rest from its details."
+      onClose={close}
+      footer={
+        <>
+          <Button onClick={close}>Cancel</Button>
+          <Button
+            type="submit"
+            form="qa-form"
+            variant="primary"
+            icon="plus"
+            loading={busy}
+            disabled={!categoryId}
           >
-            Reading
-          </button>
-          <button
-            type="button"
-            aria-pressed={library === 'watching'}
-            onClick={() => setLibrary('watching')}
-          >
-            Watching
-          </button>
-        </div>
+            Add title
+          </Button>
+        </>
+      }
+    >
+      <form id="qa-form" onSubmit={submit} className="qa-form" noValidate>
+        <Field label="Title" error={titleError}>
+          {(a) => (
+            <Input
+              {...a}
+              ref={ref}
+              autoFocus
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => title && setTouched(true)}
+              placeholder="What are you tracking?"
+            />
+          )}
+        </Field>
+        <Segmented
+          label="Library"
+          value={library}
+          onChange={setLibrary}
+          options={[
+            { value: 'reading', label: 'Reading', icon: 'book' },
+            { value: 'watching', label: 'Watching', icon: 'video' },
+          ]}
+        />
         <div className="row2">
-          <div className="field">
-            <label htmlFor="qa-cat">Category</label>
-            <select
-              id="qa-cat"
-              className="select"
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              {cats.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="qa-status">Status</label>
-            <select
-              id="qa-status"
-              className="select"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as Status)}
-            >
-              {look.statusOptions(library).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Field label="Category">
+            {(a) => (
+              <Select {...a} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                {cats.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Status">
+            {(a) => (
+              <Select {...a} value={status} onChange={(e) => setStatus(e.target.value as Status)}>
+                {look.statusOptions(library).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
         </div>
         {cats.length === 0 && (
           <div className="callout">
             No categories in this library yet. Import a spreadsheet or create a category first.
           </div>
         )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button type="button" className="btn" onClick={close}>
-            Cancel
-          </button>
-          <button className="btn primary" disabled={busy || !title.trim() || !categoryId}>
-            Add title
-          </button>
-        </div>
       </form>
     </Modal>
   );

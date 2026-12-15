@@ -159,7 +159,7 @@ export function Cover({
   const h = hash(entry.title);
   const angle = 120 + (h % 90);
   const mixWith = COVER_MIX[h % COVER_MIX.length];
-  const amount = 58 + (h % 25);
+  const amount = 42 + (h % 30);
   const fill = size === 'fill';
   const px = fill ? undefined : size;
   return (
