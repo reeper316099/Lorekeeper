@@ -1,7 +1,10 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/bricolage-grotesque';
 import './styles/tokens.css';
-import './styles/app.css';
+import './styles/base.css';
+import './styles/components.css';
+import './styles/shell.css';
+import './styles/screens.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

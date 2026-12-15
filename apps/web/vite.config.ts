@@ -21,5 +21,19 @@ const csp: Plugin = {
 export default defineConfig({
   plugins: [react(), csp],
   server: { port: 5173, strictPort: true },
-  build: { target: 'es2022', sourcemap: true },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Keep the app chunk small and cache-friendly: React, then other dependencies, then app code.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'vendor', test: /node_modules[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

@@ -90,6 +90,8 @@ interface UI {
   accent: string;
   density: 'comfortable' | 'compact';
   sidebarCollapsed: boolean;
+  /** Mobile slide-over navigation (not persisted). */
+  navOpen: boolean;
   route: Route;
   view: 'table' | 'grid';
   columns: ColumnKey[];
@@ -114,10 +116,11 @@ let toastId = 1;
 export const useUI = create<UI>()(
   persist(
     (set) => ({
-      theme: 'dark',
-      accent: '#f2603c',
+      theme: 'system',
+      accent: '#ff6b3d',
       density: 'comfortable',
       sidebarCollapsed: false,
+      navOpen: false,
       route: 'library',
       view: 'table',
       columns: ['category', 'status', 'score', 'progress', 'tags', 'leftOff'],
@@ -203,4 +206,14 @@ export function activeFilterCount(f: Filters): number {
     (f.hasNotes ? 1 : 0) +
     (f.favorite ? 1 : 0)
   );
+}
+
+/** The theme actually on screen: 'system' resolves through the OS colour-scheme preference. */
+export function resolveTheme(theme: 'dark' | 'light' | 'system'): 'dark' | 'light' {
+  if (theme !== 'system') return theme;
+  return typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: light)').matches
+    ? 'light'
+    : 'dark';
 }

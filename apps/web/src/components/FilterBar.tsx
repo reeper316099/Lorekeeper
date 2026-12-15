@@ -2,7 +2,21 @@ import { useState } from 'react';
 import { api } from '../lib/api';
 import { activeFilterCount, defaultFilters, useUI, type Filters } from '../lib/store';
 import { useSettings, useTags, useCategories, useQueryClientInvalidate } from '../lib/queries';
-import { GENERIC_STATUS, Icon, MultiSelect, Popover, STATUS_ORDER } from './ui';
+import {
+  Button,
+  Checkbox,
+  Chip,
+  Field,
+  GENERIC_STATUS,
+  Icon,
+  IconButton,
+  Input,
+  MultiSelect,
+  Popover,
+  Segmented,
+  Select,
+  STATUS_ORDER,
+} from './ui';
 
 const SORTS: [string, string][] = [
   ['title', 'Title'],
@@ -12,6 +26,25 @@ const SORTS: [string, string][] = [
   ['status', 'Status'],
   ['category', 'Category'],
 ];
+
+const MEDIA_TYPES = [
+  'manga',
+  'manhwa',
+  'manhua',
+  'anime',
+  'donghua',
+  'tv',
+  'cartoon',
+  'kdrama',
+  'documentary',
+  'unknown',
+];
+
+const FLAGS = [
+  ['behind', 'Behind the recap'],
+  ['hasNotes', 'Has notes'],
+  ['favorite', 'Favorites only'],
+] as const;
 
 function SavedViews() {
   const { filters, setFilters, toast } = useUI();
@@ -45,7 +78,7 @@ function SavedViews() {
       try {
         next[k] = JSON.parse(v);
       } catch {
-        /* ignore bad value */
+        /* a malformed saved value falls back to the default for that key */
       }
     }
     setFilters(next as Partial<Filters>);
@@ -54,59 +87,46 @@ function SavedViews() {
 
   return (
     <Popover
-      trigger={({ toggle }) => (
-        <button className="btn sm" onClick={toggle}>
-          <Icon name="star" size={14} /> Views
+      trigger={({ toggle, open }) => (
+        <button type="button" className="btn sm filter-btn" aria-expanded={open} onClick={toggle}>
+          <Icon name="bookmark" size={14} /> Views
         </button>
       )}
     >
       {(close) => (
-        <div style={{ minWidth: 240 }}>
-          {views.length === 0 && (
-            <div className="muted" style={{ padding: 8 }}>
-              No saved views yet
-            </div>
-          )}
+        <div className="views-pop">
+          <p className="pop-section">Saved views</p>
+          {views.length === 0 && <p className="pop-empty">No saved views yet</p>}
           {views.map((v) => (
-            <div key={v.id} className="pop-item">
-              <button
-                className="pop-item"
-                style={{ padding: 0 }}
-                onClick={() => apply(v.query, close)}
-              >
-                {v.name}
+            <div key={v.id} className="view-row">
+              <button type="button" className="pop-item" onClick={() => apply(v.query, close)}>
+                <Icon name="bookmark" size={14} /> {v.name}
               </button>
-              <button
-                className="btn ghost sm icon"
-                aria-label={`Delete view ${v.name}`}
+              <IconButton
+                icon="close"
+                size="sm"
+                variant="ghost"
+                label={`Delete view ${v.name}`}
                 onClick={() => void remove(v.id)}
-              >
-                <Icon name="close" size={12} />
-              </button>
+              />
             </div>
           ))}
           <form
-            style={{
-              display: 'flex',
-              gap: 6,
-              padding: 6,
-              borderTop: '1px solid var(--border)',
-              marginTop: 6,
-            }}
+            className="view-save"
             onSubmit={(e) => {
               e.preventDefault();
               void save(close);
             }}
           >
-            <input
-              className="input"
+            <Input
+              aria-label="View name"
               placeholder="Save current filters as…"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <button className="btn sm primary" disabled={!name.trim()}>
+            <Button type="submit" size="sm" variant="primary" disabled={!name.trim()}>
               Save
-            </button>
+            </Button>
           </form>
         </div>
       )}
@@ -114,7 +134,75 @@ function SavedViews() {
   );
 }
 
-export function FilterBar({ total, loading }: { total: number; loading: boolean }) {
+/** Removable chips that echo every active filter, so nothing is hidden inside a closed menu. */
+function ActiveFilters() {
+  const { filters: f, setFilters } = useUI();
+  const cats = useCategories().data ?? [];
+  const chips: { key: string; label: string; color?: string; remove: () => void }[] = [];
+  for (const s of f.status)
+    chips.push({
+      key: `s-${s}`,
+      label: GENERIC_STATUS[s as keyof typeof GENERIC_STATUS] ?? s,
+      color: `var(--status-${s})`,
+      remove: () => setFilters({ status: f.status.filter((x) => x !== s) }),
+    });
+  for (const id of f.category) {
+    const c = cats.find((x) => x.id === id);
+    chips.push({
+      key: `c-${id}`,
+      label: c?.name ?? 'Category',
+      color: c?.color,
+      remove: () => setFilters({ category: f.category.filter((x) => x !== id) }),
+    });
+  }
+  for (const t of f.tags)
+    chips.push({
+      key: `t-${t}`,
+      label: `#${t}`,
+      remove: () => setFilters({ tags: f.tags.filter((x) => x !== t) }),
+    });
+  for (const t of f.excludeTags)
+    chips.push({
+      key: `x-${t}`,
+      label: `not #${t}`,
+      remove: () => setFilters({ excludeTags: f.excludeTags.filter((x) => x !== t) }),
+    });
+  if (f.minScore || f.maxScore)
+    chips.push({
+      key: 'score',
+      label: `Score ${f.minScore || '1'}–${f.maxScore || '10'}`,
+      remove: () => setFilters({ minScore: '', maxScore: '' }),
+    });
+  if (f.source)
+    chips.push({
+      key: 'src',
+      label: `Source: ${f.source}`,
+      remove: () => setFilters({ source: '' }),
+    });
+  if (f.mediaType.length)
+    chips.push({
+      key: 'mt',
+      label: f.mediaType.join(', '),
+      remove: () => setFilters({ mediaType: [] }),
+    });
+  for (const [k, l] of FLAGS)
+    if (f[k]) chips.push({ key: k, label: l, remove: () => setFilters({ [k]: false }) });
+
+  if (!chips.length) return null;
+  return (
+    <ul className="active-filters" aria-label="Active filters">
+      {chips.map((c) => (
+        <li key={c.key}>
+          <Chip color={c.color} onRemove={c.remove} removeLabel={`Remove filter ${c.label}`}>
+            {c.label}
+          </Chip>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function FilterBar() {
   const { filters: f, setFilters, resetFilters } = useUI();
   const cats = useCategories().data ?? [];
   const tags = useTags().data ?? [];
@@ -129,175 +217,182 @@ export function FilterBar({ total, loading }: { total: number; loading: boolean 
       count: c.count,
     }));
   const tagOptions = tags.map((t) => ({ value: t.name, label: t.name, count: t.count }));
+  const moreCount =
+    (f.minScore ? 1 : 0) +
+    (f.maxScore ? 1 : 0) +
+    (f.source ? 1 : 0) +
+    (f.mediaType.length ? 1 : 0) +
+    FLAGS.filter(([k]) => f[k]).length;
 
   return (
     <div className="filterbar" role="search" aria-label="Library filters">
-      <div className="seg" role="group" aria-label="Library">
-        {(['all', 'reading', 'watching'] as const).map((l) => (
-          <button
-            key={l}
-            aria-pressed={f.library === l}
-            onClick={() => setFilters({ library: l, category: [] })}
-          >
-            {l === 'all' ? 'All' : l === 'reading' ? 'Reading' : 'Watching'}
-          </button>
-        ))}
-      </div>
-      <MultiSelect
-        label="Status"
-        selected={f.status}
-        onChange={(status) => setFilters({ status })}
-        options={STATUS_ORDER.map((s) => ({ value: s, label: GENERIC_STATUS[s] }))}
-      />
-      <MultiSelect
-        label="Category"
-        selected={f.category}
-        onChange={(category) => setFilters({ category })}
-        options={catOptions}
-      />
-      <MultiSelect
-        label="Tags"
-        selected={f.tags}
-        onChange={(t) => setFilters({ tags: t })}
-        options={tagOptions}
-        searchable
-      />
-      {f.tags.length > 1 && (
-        <div className="seg" role="group" aria-label="Tag match mode">
-          <button aria-pressed={f.tagMode === 'all'} onClick={() => setFilters({ tagMode: 'all' })}>
-            All
-          </button>
-          <button aria-pressed={f.tagMode === 'any'} onClick={() => setFilters({ tagMode: 'any' })}>
-            Any
-          </button>
-        </div>
-      )}
-      <MultiSelect
-        label="Exclude"
-        selected={f.excludeTags}
-        onChange={(t) => setFilters({ excludeTags: t })}
-        options={tagOptions}
-        searchable
-      />
-      <Popover
-        trigger={({ toggle }) => (
-          <button className="btn sm" onClick={toggle}>
-            <Icon name="filter" size={14} /> More
-          </button>
+      <div className="filter-row">
+        <Segmented
+          label="Library"
+          size="sm"
+          value={f.library}
+          onChange={(l) => setFilters({ library: l, category: [] })}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'reading', label: 'Reading' },
+            { value: 'watching', label: 'Watching' },
+          ]}
+        />
+        <span className="filter-sep" aria-hidden="true" />
+        <MultiSelect
+          label="Status"
+          icon="activity"
+          selected={f.status}
+          onChange={(status) => setFilters({ status })}
+          options={STATUS_ORDER.map((s) => ({
+            value: s,
+            label: GENERIC_STATUS[s],
+            color: `var(--status-${s})`,
+          }))}
+        />
+        <MultiSelect
+          label="Category"
+          icon="folder"
+          selected={f.category}
+          onChange={(category) => setFilters({ category })}
+          options={catOptions}
+        />
+        <MultiSelect
+          label="Tags"
+          icon="tag"
+          selected={f.tags}
+          onChange={(t) => setFilters({ tags: t })}
+          options={tagOptions}
+          searchable
+        />
+        {f.tags.length > 1 && (
+          <Segmented
+            label="Tag match mode"
+            size="sm"
+            value={f.tagMode}
+            onChange={(tagMode) => setFilters({ tagMode })}
+            options={[
+              { value: 'all', label: 'All' },
+              { value: 'any', label: 'Any' },
+            ]}
+          />
         )}
-      >
-        {() => (
-          <div style={{ display: 'grid', gap: 10, minWidth: 260, padding: 6 }}>
-            <div className="row2">
-              <div className="field">
-                <label htmlFor="minS">Min score</label>
-                <input
-                  id="minS"
-                  className="input"
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={f.minScore}
-                  onChange={(e) => setFilters({ minScore: e.target.value })}
-                />
+        <MultiSelect
+          label="Exclude"
+          icon="hide"
+          selected={f.excludeTags}
+          onChange={(t) => setFilters({ excludeTags: t })}
+          options={tagOptions}
+          searchable
+        />
+        <Popover
+          trigger={({ toggle, open }) => (
+            <button
+              type="button"
+              className={`btn sm filter-btn ${moreCount ? 'is-active' : ''}`}
+              aria-expanded={open}
+              onClick={toggle}
+            >
+              <Icon name="filter" size={14} /> More
+              {moreCount > 0 && <span className="badge-n">{moreCount}</span>}
+            </button>
+          )}
+        >
+          {() => (
+            <div className="more-pop">
+              <div className="more-grid">
+                <Field label="Min score">
+                  {(a) => (
+                    <Input
+                      {...a}
+                      type="number"
+                      min={1}
+                      max={10}
+                      value={f.minScore}
+                      onChange={(e) => setFilters({ minScore: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label="Max score">
+                  {(a) => (
+                    <Input
+                      {...a}
+                      type="number"
+                      min={1}
+                      max={10}
+                      value={f.maxScore}
+                      onChange={(e) => setFilters({ maxScore: e.target.value })}
+                    />
+                  )}
+                </Field>
               </div>
-              <div className="field">
-                <label htmlFor="maxS">Max score</label>
-                <input
-                  id="maxS"
-                  className="input"
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={f.maxScore}
-                  onChange={(e) => setFilters({ maxScore: e.target.value })}
-                />
-              </div>
-            </div>
-            <div className="field">
-              <label htmlFor="src">Source / platform</label>
-              <input
-                id="src"
-                className="input"
-                placeholder="e.g. YouTube"
-                value={f.source}
-                onChange={(e) => setFilters({ source: e.target.value })}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="mt">Media type</label>
-              <select
-                id="mt"
-                className="select"
-                value={f.mediaType[0] ?? ''}
-                onChange={(e) => setFilters({ mediaType: e.target.value ? [e.target.value] : [] })}
-              >
-                <option value="">Any</option>
-                {[
-                  'manga',
-                  'manhwa',
-                  'manhua',
-                  'anime',
-                  'donghua',
-                  'tv',
-                  'cartoon',
-                  'kdrama',
-                  'documentary',
-                  'unknown',
-                ].map((m) => (
-                  <option key={m}>{m}</option>
+              <Field label="Source / platform">
+                {(a) => (
+                  <Input
+                    {...a}
+                    placeholder="e.g. YouTube"
+                    value={f.source}
+                    onChange={(e) => setFilters({ source: e.target.value })}
+                  />
+                )}
+              </Field>
+              <Field label="Media type">
+                {(a) => (
+                  <Select
+                    {...a}
+                    value={f.mediaType[0] ?? ''}
+                    onChange={(e) =>
+                      setFilters({ mediaType: e.target.value ? [e.target.value] : [] })
+                    }
+                  >
+                    <option value="">Any</option>
+                    {MEDIA_TYPES.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <div className="more-flags">
+                {FLAGS.map(([k, l]) => (
+                  <Checkbox
+                    key={k}
+                    label={l}
+                    checked={f[k]}
+                    onChange={(e) => setFilters({ [k]: e.target.checked })}
+                  />
                 ))}
-              </select>
+              </div>
             </div>
-            {(
-              [
-                ['behind', 'Behind the recap'],
-                ['hasNotes', 'Has notes'],
-                ['favorite', 'Favorites only'],
-              ] as const
-            ).map(([k, l]) => (
-              <label key={k} className="pop-item">
-                <input
-                  type="checkbox"
-                  checked={f[k]}
-                  onChange={(e) => setFilters({ [k]: e.target.checked })}
-                />{' '}
-                {l}
-              </label>
-            ))}
-          </div>
+          )}
+        </Popover>
+        <SavedViews />
+        {n > 0 && (
+          <button type="button" className="btn ghost sm" onClick={resetFilters}>
+            Clear ({n})
+          </button>
         )}
-      </Popover>
-      <SavedViews />
-      {n > 0 && (
-        <button className="btn ghost sm" onClick={resetFilters}>
-          Clear ({n})
-        </button>
-      )}
-      <div className="spacer" />
-      <select
-        className="select"
-        style={{ width: 'auto' }}
-        aria-label="Sort by"
-        value={f.sort}
-        onChange={(e) => setFilters({ sort: e.target.value })}
-      >
-        {SORTS.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
-      <button
-        className="btn sm icon"
-        aria-label={f.order === 'asc' ? 'Ascending' : 'Descending'}
-        onClick={() => setFilters({ order: f.order === 'asc' ? 'desc' : 'asc' })}
-      >
-        {f.order === 'asc' ? '↑' : '↓'}
-      </button>
-      <span className="count" aria-live="polite">
-        {loading ? 'Loading…' : `${total.toLocaleString()} title${total === 1 ? '' : 's'}`}
-      </span>
+        <div className="filter-sort">
+          <Select
+            aria-label="Sort by"
+            className="sm"
+            value={f.sort}
+            onChange={(e) => setFilters({ sort: e.target.value })}
+          >
+            {SORTS.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </Select>
+          <IconButton
+            size="sm"
+            icon={f.order === 'asc' ? 'arrow-up' : 'arrow-down'}
+            label={f.order === 'asc' ? 'Ascending' : 'Descending'}
+            onClick={() => setFilters({ order: f.order === 'asc' ? 'desc' : 'asc' })}
+          />
+        </div>
+      </div>
+      <ActiveFilters />
     </div>
   );
 }

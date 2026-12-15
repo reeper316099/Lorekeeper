@@ -691,8 +691,8 @@
   "input": {},
   "ok": true,
   "output": {
-   "theme": "dark",
-   "accent": "#E5484D",
+   "theme": "system",
+   "accent": "#FF6B3D",
    "density": "comfortable",
    "defaultLibrary": "all",
    "hiddenTags": [],
@@ -721,7 +721,7 @@
   "ok": true,
   "output": {
    "theme": "light",
-   "accent": "#E5484D",
+   "accent": "#FF6B3D",
    "density": "comfortable",
    "defaultLibrary": "all",
    "hiddenTags": [],
@@ -754,8 +754,8 @@
   },
   "ok": true,
   "output": {
-   "theme": "dark",
-   "accent": "#E5484D",
+   "theme": "system",
+   "accent": "#FF6B3D",
    "density": "comfortable",
    "defaultLibrary": "all",
    "hiddenTags": [

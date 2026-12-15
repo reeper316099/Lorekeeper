@@ -12,7 +12,22 @@ import {
 } from '../lib/anilist';
 import { invalidateAll, useCategories } from '../lib/queries';
 import { useUI } from '../lib/store';
-import { Cover, Icon } from './ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Cover,
+  Empty,
+  Field,
+  Icon,
+  Input,
+  PageHeader,
+  ProgressBar,
+  Select,
+  Skeleton,
+  Tabs,
+} from './ui';
 
 const refreshAni = (qc: ReturnType<typeof useQueryClient>) => {
   void qc.invalidateQueries({ queryKey: ['anilist'] });
@@ -61,15 +76,19 @@ function CandidateCard({
         >
           {c.title}
         </a>
-        <div className="muted" style={{ fontSize: 'var(--text-xs)' }}>
+        <span className="cand-meta">
           {[c.year, c.format?.replace('_', ' '), c.country, units].filter(Boolean).join(' · ')}
-        </div>
-        <div className="bar" title={`${pct}% match`}>
-          <i style={{ width: `${pct}%` }} />
-        </div>
-        <button className="btn sm primary" disabled={busy} onClick={() => onConfirm(c)}>
+        </span>
+        <ProgressBar
+          value={pct}
+          max={100}
+          size="sm"
+          tone={pct >= 85 ? 'success' : pct >= 60 ? 'warning' : 'primary'}
+          label={`${pct}% match`}
+        />
+        <Button size="sm" variant="primary" disabled={busy} onClick={() => onConfirm(c)}>
           Match · {pct}%
-        </button>
+        </Button>
       </div>
     </article>
   );
@@ -128,15 +147,13 @@ export function MatchPicker({
     }
   };
   return (
-    <div style={{ display: 'grid', gap: 10 }}>
+    <div className="match-picker">
       {cands === null ? (
-        <button className="btn" onClick={() => void search()} disabled={busy}>
-          <Icon name="search" size={14} /> {busy ? 'Searching…' : 'Find matches on AniList'}
-        </button>
+        <Button icon="search" loading={busy} onClick={() => void search()}>
+          {busy ? 'Searching…' : 'Find matches on AniList'}
+        </Button>
       ) : cands.length === 0 ? (
-        <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-          No candidates found. Try another search or paste a link.
-        </div>
+        <p className="card-empty">No candidates found. Try another search or paste a link.</p>
       ) : (
         <div className="cands">
           {cands.map((c) => (
@@ -154,46 +171,48 @@ export function MatchPicker({
           ))}
         </div>
       )}
-      <form
-        style={{ display: 'flex', gap: 6 }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (q.trim()) void search(q.trim());
-        }}
-      >
-        <input
-          className="input"
-          placeholder="Search another title…"
-          aria-label="Search AniList"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <button className="btn sm" disabled={busy || !q.trim()}>
-          Search
-        </button>
-      </form>
-      <form
-        style={{ display: 'flex', gap: 6 }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (ref.trim())
-            void run(
-              () => api('POST', `/anilist/match/${entry.id}/set`, { ref: ref.trim() }),
-              'Linked',
-            );
-        }}
-      >
-        <input
-          className="input"
-          placeholder="…or paste an AniList URL or ID"
-          aria-label="AniList URL or ID"
-          value={ref}
-          onChange={(e) => setRef(e.target.value)}
-        />
-        <button className="btn sm" disabled={busy || !ref.trim()}>
-          Link
-        </button>
-      </form>
+      <div className="match-forms">
+        <form
+          className="inline-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (q.trim()) void search(q.trim());
+          }}
+        >
+          <Input
+            className="sm"
+            placeholder="Search another title…"
+            aria-label="Search AniList"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <Button type="submit" size="sm" icon="search" disabled={busy || !q.trim()}>
+            Search
+          </Button>
+        </form>
+        <form
+          className="inline-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (ref.trim())
+              void run(
+                () => api('POST', `/anilist/match/${entry.id}/set`, { ref: ref.trim() }),
+                'Linked',
+              );
+          }}
+        >
+          <Input
+            className="sm"
+            placeholder="…or paste an AniList URL or ID"
+            aria-label="AniList URL or ID"
+            value={ref}
+            onChange={(e) => setRef(e.target.value)}
+          />
+          <Button type="submit" size="sm" icon="link" disabled={busy || !ref.trim()}>
+            Link
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }
@@ -215,10 +234,14 @@ export function AniListPanel({ entry }: { entry: Entry }) {
   };
   if (!x.anilistId) {
     return (
-      <div className="callout" style={{ display: 'grid', gap: 10 }}>
-        <strong style={{ color: 'var(--text)' }}>AniList</strong>
+      <section className="d-section">
+        <header className="d-section-head">
+          <h3>
+            <Icon name="link" size={15} /> AniList
+          </h3>
+        </header>
         <MatchPicker entry={entry} />
-      </div>
+      </section>
     );
   }
   const link =
@@ -226,15 +249,22 @@ export function AniListPanel({ entry }: { entry: Entry }) {
     `https://anilist.co/${entry.library === 'reading' ? 'manga' : 'anime'}/${x.anilistId}`;
   const desc = x.description ?? '';
   return (
-    <div className="callout" style={{ display: 'grid', gap: 10, color: 'var(--text)' }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <strong>AniList</strong>
-        <span className="chip tone-completed">
-          matched
+    <section className="d-section">
+      <header className="d-section-head">
+        <h3>
+          <Icon name="link" size={15} /> AniList
+        </h3>
+        <a href={link} target="_blank" rel="noopener noreferrer" className="text-link ext-link">
+          Open on AniList <Icon name="external" size={13} />
+        </a>
+      </header>
+      <div className="ani-meta">
+        <Badge tone="success" icon="check">
+          Matched
           {x.matchConfidence && x.matchConfidence < 1
             ? ` · ${Math.round(x.matchConfidence * 100)}%`
             : ''}
-        </span>
+        </Badge>
         {[
           x.format?.replace('_', ' '),
           x.year,
@@ -243,50 +273,21 @@ export function AniListPanel({ entry }: { entry: Entry }) {
         ]
           .filter(Boolean)
           .map((t) => (
-            <span key={String(t)} className="chip">
-              {t}
-            </span>
+            <Badge key={String(t)}>{t}</Badge>
           ))}
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: 'var(--accent-text)', marginLeft: 'auto' }}
-        >
-          Open on AniList ↗
-        </a>
       </div>
       {desc && (
-        <div>
-          <p
-            style={{
-              margin: 0,
-              whiteSpace: 'pre-line',
-              ...(more
-                ? {}
-                : {
-                    display: '-webkit-box',
-                    WebkitLineClamp: 4,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }),
-            }}
-          >
-            {desc}
-          </p>
+        <div className="ani-desc">
+          <p className={more ? '' : 'clamp-4'}>{desc}</p>
           {desc.length > 220 && (
-            <button
-              className="linklike"
-              style={{ color: 'var(--accent-text)' }}
-              onClick={() => setMore(!more)}
-            >
+            <button type="button" className="text-link" onClick={() => setMore(!more)}>
               {more ? 'Show less' : 'Read more'}
             </button>
           )}
         </div>
       )}
       {entry.altTitles.length > 0 && (
-        <div className="tags-cell" style={{ flexWrap: 'wrap' }}>
+        <div className="ani-alt">
           {entry.altTitles.slice(0, 6).map((t) => (
             <span key={t} className="chip tag">
               {t}
@@ -294,44 +295,51 @@ export function AniListPanel({ entry }: { entry: Entry }) {
           ))}
         </div>
       )}
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          className="btn sm"
+      <div className="row">
+        <Button
+          size="sm"
+          icon="tag"
           onClick={() =>
             void act(`/anilist/entries/${entry.id}/suggested-tags`, 'Added suggested tags')
           }
         >
           Add suggested tags
-        </button>
-        <button
-          className="btn sm ghost"
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
           onClick={() => void act(`/anilist/entries/${entry.id}/unmatch`, 'Match removed')}
         >
           Unmatch
-        </button>
+        </Button>
       </div>
-    </div>
+    </section>
   );
 }
 
 function JobBar({ job, onCancel }: { job: Job; onCancel: () => void }) {
   const pct = job.total ? Math.round((job.done / job.total) * 100) : 0;
   return (
-    <div className="dcard" role="status" aria-live="polite">
-      <header>
-        <h3>{job.kind === 'match' ? 'Matching titles' : 'Importing'}…</h3>
-        <button className="btn sm" onClick={onCancel}>
+    <Card
+      title={job.kind === 'match' ? 'Matching titles…' : 'Importing…'}
+      icon="loader"
+      className="job-card"
+      action={
+        <Button size="sm" variant="ghost" onClick={onCancel}>
           Cancel
-        </button>
-      </header>
-      <div className="bar" style={{ height: 8 }}>
-        <i style={{ width: `${pct}%` }} />
+        </Button>
+      }
+    >
+      <div role="status" aria-live="polite" className="job-body">
+        <ProgressBar value={job.done} max={job.total || 1} label="Job progress" />
+        <span className="job-text truncate">
+          <strong className="t-num">
+            {job.done} / {job.total}
+          </strong>{' '}
+          · {pct}%{job.message ? ` · ${job.message}` : ''}
+        </span>
       </div>
-      <div className="muted truncate" style={{ fontSize: 'var(--text-sm)' }}>
-        {job.done} / {job.total}
-        {job.message ? ` · ${job.message}` : ''}
-      </div>
-    </div>
+    </Card>
   );
 }
 
@@ -347,42 +355,48 @@ function QueueRow({ item }: { item: QueueItem }) {
   return (
     <li className="qrow">
       <div className="qmine">
-        <Cover entry={e} color={look.color(e)} size={44} radius={9} />
-        <div style={{ minWidth: 0 }}>
-          <button className="linklike truncate" onClick={() => set({ drawerId: e.id })}>
+        <Cover entry={e} color={look.color(e)} size={44} radius={8} />
+        <div className="qmine-text">
+          <button
+            type="button"
+            className="linklike truncate"
+            onClick={() => set({ drawerId: e.id })}
+          >
             {e.title}
           </button>
-          <div className="muted" style={{ fontSize: 'var(--text-xs)' }}>
+          <span className="cell-sub">
             {look.catName(e)}
             {e.mediaType !== 'unknown' ? ` · ${e.mediaType}` : ''}
-          </div>
-          {item.reason && (
-            <div className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-              {item.reason}
-            </div>
-          )}
+          </span>
+          {item.reason && <span className="q-reason">{item.reason}</span>}
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+        <div className="mgr-actions">
           {item.status === 'pending' && (
-            <button
-              className="btn sm ghost"
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={() => void act(`/anilist/match/${e.id}/reject`)}
             >
               None of these
-            </button>
+            </Button>
           )}
           {item.status !== 'never' && item.status !== 'unlinkable' && (
-            <button
-              className="btn sm ghost"
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={() => void act(`/anilist/match/${e.id}/never`)}
             >
               Never match
-            </button>
+            </Button>
           )}
           {(item.status === 'rejected' || item.status === 'never') && (
-            <button className="btn sm" onClick={() => void act(`/anilist/match/${e.id}/retry`)}>
+            <Button
+              size="sm"
+              icon="refresh"
+              onClick={() => void act(`/anilist/match/${e.id}/retry`)}
+            >
               Search again
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -419,38 +433,39 @@ function QueueTab() {
     never: 'Never',
     unlinkable: 'Not on AniList',
   };
+  const pct = st && st.total ? Math.round((st.matched / st.total) * 100) : 0;
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <div
-        className="dcard"
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 16,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div>
-          <div style={{ fontWeight: 600 }}>
-            {st ? `${st.matched} of ${st.total} titles linked` : '…'}
+    <div className="stack">
+      <Card className="ani-hero">
+        <div className="ani-hero-row">
+          <div className="ani-hero-text">
+            <span className="ani-hero-count">
+              {st ? (
+                <>
+                  <strong className="t-num">{st.matched}</strong> of{' '}
+                  <span className="t-num">{st.total}</span> titles linked
+                </>
+              ) : (
+                <Skeleton width={180} height={22} />
+              )}
+            </span>
+            <span className="setting-desc">
+              Clear matches (≥ {st ? Math.round(st.autoConfirmThreshold * 100) : 92}%) link
+              automatically; the rest wait here for you. Up to {st?.requestsPerMinute ?? 30}{' '}
+              requests a minute.
+            </span>
           </div>
-          <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-            Clear matches (≥ {st ? Math.round(st.autoConfirmThreshold * 100) : 92}%) link
-            automatically; the rest wait here for you. Up to {st?.requestsPerMinute ?? 30} requests
-            a minute.
-          </div>
+          {st?.offline && (
+            <Badge tone="warning" icon="offline">
+              AniList unreachable
+            </Badge>
+          )}
+          <Button variant="primary" icon="bolt" disabled={!!job} onClick={() => void start()}>
+            Match my library
+          </Button>
         </div>
-        {st?.offline && <span className="chip behind">AniList unreachable</span>}
-        <button
-          className="btn primary"
-          style={{ marginLeft: 'auto' }}
-          disabled={!!job}
-          onClick={() => void start()}
-        >
-          <Icon name="bolt" size={14} /> Match my library
-        </button>
-      </div>
+        {st && <ProgressBar value={pct} max={100} tone="success" label="Share of titles linked" />}
+      </Card>
       {job && (
         <JobBar
           job={job}
@@ -459,15 +474,21 @@ function QueueTab() {
           }
         />
       )}
-      <div className="seg" role="tablist" aria-label="Queue" style={{ justifySelf: 'start' }}>
-        {(Object.keys(labels) as QueueItem['status'][]).map((s) => (
-          <button key={s} role="tab" aria-selected={status === s} onClick={() => setStatus(s)}>
-            {labels[s]} {st ? `(${st.queue[s]})` : ''}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        label="Queue"
+        value={status}
+        onChange={setStatus}
+        tabs={(Object.keys(labels) as QueueItem['status'][]).map((k) => ({
+          value: k,
+          label: labels[k],
+          count: st?.queue[k],
+        }))}
+      />
       {q.isLoading ? (
-        <div className="skeleton" style={{ height: 100 }} />
+        <div className="stack sm">
+          <Skeleton height={96} radius={12} />
+          <Skeleton height={96} radius={12} />
+        </div>
       ) : q.data?.length ? (
         <ul className="qlist">
           {q.data.map((it) => (
@@ -475,11 +496,13 @@ function QueueTab() {
           ))}
         </ul>
       ) : (
-        <div className="muted">
-          {status === 'pending'
-            ? 'Nothing to review. Run matching to find candidates.'
-            : 'Nothing here.'}
-        </div>
+        <Empty
+          compact
+          icon={status === 'pending' ? 'check-circle' : 'inbox'}
+          title={status === 'pending' ? 'Nothing to review' : 'Nothing here'}
+        >
+          {status === 'pending' ? 'Run matching to find candidates for unlinked titles.' : null}
+        </Empty>
       )}
     </div>
   );
@@ -581,48 +604,39 @@ function ImportTab() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 820 }}>
-      <section className="dcard">
-        <header>
-          <h3>Import a public AniList account</h3>
-        </header>
-        <div className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-          No login needed. Lists marked private on AniList cannot be read.
+    <div className="stack ani-import">
+      <Card
+        title="Import a public AniList account"
+        icon="import"
+        description="No login needed. Lists marked private on AniList cannot be read."
+      >
+        <div className="row2">
+          <Field label="AniList username">
+            {(a) => (
+              <Input
+                {...a}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="username"
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Field label="If a title already exists">
+            {(a) => (
+              <Select {...a} value={strategy} onChange={(e) => setStrategy(e.target.value)}>
+                <option value="fill">Fill empty fields only</option>
+                <option value="skip">Skip it</option>
+                <option value="overwrite">Overwrite with AniList values</option>
+                <option value="keep_both">Keep both</option>
+              </Select>
+            )}
+          </Field>
         </div>
         <div className="row2">
-          <div className="field">
-            <label htmlFor="ani-user">AniList username</label>
-            <input
-              id="ani-user"
-              className="input"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="username"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="ani-strat">If a title already exists</label>
-            <select
-              id="ani-strat"
-              className="select"
-              value={strategy}
-              onChange={(e) => setStrategy(e.target.value)}
-            >
-              <option value="fill">Fill empty fields only</option>
-              <option value="skip">Skip it</option>
-              <option value="overwrite">Overwrite with AniList values</option>
-              <option value="keep_both">Keep both</option>
-            </select>
-          </div>
-        </div>
-        <div className="row2">
-          <div className="field">
-            <label className="pop-item">
-              <input type="checkbox" checked={anime} onChange={(e) => setAnime(e.target.checked)} />{' '}
-              Anime
-            </label>
-            <select
-              className="select"
+          <div className="type-pick">
+            <Checkbox label="Anime" checked={anime} onChange={(e) => setAnime(e.target.checked)} />
+            <Select
               aria-label="Anime category"
               disabled={!anime}
               value={animeCat}
@@ -633,15 +647,11 @@ function ImportTab() {
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
-          <div className="field">
-            <label className="pop-item">
-              <input type="checkbox" checked={manga} onChange={(e) => setManga(e.target.checked)} />{' '}
-              Manga
-            </label>
-            <select
-              className="select"
+          <div className="type-pick">
+            <Checkbox label="Manga" checked={manga} onChange={(e) => setManga(e.target.checked)} />
+            <Select
               aria-label="Manga category"
               disabled={!manga}
               value={mangaCat}
@@ -652,44 +662,50 @@ function ImportTab() {
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
         <div>
-          <button
-            className="btn primary"
-            disabled={busy || !username.trim() || (!anime && !manga)}
+          <Button
+            variant="primary"
+            icon="search"
+            loading={busy}
+            disabled={!username.trim() || (!anime && !manga)}
             onClick={() => void doPreview()}
           >
             {busy ? 'Fetching…' : 'Preview import'}
-          </button>
+          </Button>
         </div>
-      </section>
+      </Card>
 
       {preview && (
-        <section className="dcard">
-          <header>
-            <h3>Preview</h3>
-          </header>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <span className="chip">{preview.counts.fetched} on AniList</span>
-            <span className="chip tone-completed">{preview.counts.create} new</span>
-            <span className="chip tone-in_progress">{preview.counts.update} updated</span>
-            <span className="chip">{preview.counts.unchanged} unchanged</span>
-            <span className="chip">{preview.counts.skipped} skipped</span>
+        <Card title="Preview" icon="activity">
+          <div className="import-stats">
+            <div className="import-stat">
+              <strong>{preview.counts.fetched}</strong> on AniList
+            </div>
+            <div className="import-stat tone-success">
+              <strong>{preview.counts.create}</strong> new
+            </div>
+            <div className="import-stat tone-info">
+              <strong>{preview.counts.update}</strong> updated
+            </div>
+            <div className="import-stat">
+              <strong>{preview.counts.unchanged}</strong> unchanged
+            </div>
+            <div className="import-stat">
+              <strong>{preview.counts.skipped}</strong> skipped
+            </div>
           </div>
           {preview.sample.length > 0 && (
-            <ul className="minilist">
-              {preview.sample.map((s, i) => (
+            <ul className="list">
+              {preview.sample.map((x, i) => (
                 <li key={i}>
-                  <span className="truncate">{s.title}</span>
-                  <span
-                    className="muted"
-                    style={{ marginLeft: 'auto', fontSize: 'var(--text-xs)' }}
-                  >
-                    {s.status?.replace('_', ' ')}
-                    {s.score ? ` · ★${s.score}` : ''}
-                    {s.progress ? ` · ${s.progress}` : ''}
+                  <span className="truncate">{x.title}</span>
+                  <span className="list-right">
+                    {x.status?.replace('_', ' ')}
+                    {x.score ? ` · ★${x.score}` : ''}
+                    {x.progress ? ` · ${x.progress}` : ''}
                   </span>
                 </li>
               ))}
@@ -701,15 +717,15 @@ function ImportTab() {
             </div>
           ))}
           <div>
-            <button
-              className="btn primary"
+            <Button
+              variant="primary"
               disabled={preview.counts.create + preview.counts.update === 0}
               onClick={() => void commit()}
             >
               Import {preview.counts.create + preview.counts.update} titles
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       )}
       {job && (
         <JobBar
@@ -720,34 +736,36 @@ function ImportTab() {
         />
       )}
       {result && (
-        <section className="dcard" role="status">
-          <header>
-            <h3>
-              {result.state === 'done'
-                ? 'Import complete'
-                : result.state === 'cancelled'
-                  ? 'Cancelled'
-                  : result.state === 'offline'
-                    ? 'AniList is offline'
-                    : 'Import failed'}
-            </h3>
-          </header>
-          {result.state === 'done' ? (
-            <div>
-              {result.result?.created} new, {result.result?.updated} updated,{' '}
-              {result.result?.unchanged} unchanged.
-            </div>
-          ) : (
-            <div className="muted">{result.message}</div>
-          )}
+        <Card
+          title={
+            result.state === 'done'
+              ? 'Import complete'
+              : result.state === 'cancelled'
+                ? 'Cancelled'
+                : result.state === 'offline'
+                  ? 'AniList is offline'
+                  : 'Import failed'
+          }
+          icon={result.state === 'done' ? 'check-circle' : 'warning'}
+        >
+          <div role="status">
+            {result.state === 'done' ? (
+              <p>
+                {result.result?.created} new, {result.result?.updated} updated,{' '}
+                {result.result?.unchanged} unchanged.
+              </p>
+            ) : (
+              <p className="card-empty">{result.message}</p>
+            )}
+          </div>
           {result.state === 'done' && typeof result.result?.undoToken === 'string' && (
             <div>
-              <button className="btn" onClick={() => void undo(String(result.result!.undoToken))}>
+              <Button icon="undo" onClick={() => void undo(String(result.result!.undoToken))}>
                 Undo import
-              </button>
+              </Button>
             </div>
           )}
-        </section>
+        </Card>
       )}
     </div>
   );
@@ -756,19 +774,24 @@ function ImportTab() {
 export function AniListPage() {
   const [tab, setTab] = useState<'queue' | 'import'>('queue');
   return (
-    <div className="page-pad" style={{ display: 'grid', gap: 18, alignContent: 'start' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <h1>AniList</h1>
-        <div className="seg" role="tablist" aria-label="AniList sections">
-          <button role="tab" aria-selected={tab === 'queue'} onClick={() => setTab('queue')}>
-            Match review
-          </button>
-          <button role="tab" aria-selected={tab === 'import'} onClick={() => setTab('import')}>
-            Import from account
-          </button>
-        </div>
+    <div className="page-pad">
+      <div className="screen">
+        <PageHeader
+          title="AniList"
+          description="Link titles to AniList for covers, descriptions and suggested tags, or import a public list."
+        >
+          <Tabs
+            label="AniList sections"
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { value: 'queue', label: 'Match review' },
+              { value: 'import', label: 'Import from account' },
+            ]}
+          />
+        </PageHeader>
+        {tab === 'queue' ? <QueueTab /> : <ImportTab />}
       </div>
-      {tab === 'queue' ? <QueueTab /> : <ImportTab />}
     </div>
   );
 }

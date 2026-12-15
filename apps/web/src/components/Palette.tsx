@@ -4,8 +4,8 @@ import type { Entry } from '@lorekeeper/shared';
 import { api, get } from '../lib/api';
 import { useLookup } from '../lib/helpers';
 import { useFocusTrap } from '../lib/focus';
-import { useUI, type Route } from '../lib/store';
-import { Icon } from './ui';
+import { resolveTheme, useUI, type Route } from '../lib/store';
+import { Icon, Kbd, type IconName } from './ui';
 
 interface SearchResult {
   entries: { entry: Entry; score: number }[];
@@ -17,7 +17,9 @@ interface Item {
   group: string;
   label: string;
   hint?: string;
-  icon: string;
+  icon: IconName;
+  /** Category colour shown for title results. */
+  dot?: string;
   run: () => void;
 }
 
@@ -72,14 +74,15 @@ export function Palette() {
         icon: 'import',
         run: go('import'),
       },
+      { id: 'a-ani', group: 'Go to', label: 'AniList', icon: 'link', run: go('anilist') },
       { id: 'a-set', group: 'Go to', label: 'Settings', icon: 'settings', run: go('settings') },
       {
         id: 'a-theme',
         group: 'Actions',
-        label: `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`,
-        icon: theme === 'light' ? 'moon' : 'sun',
+        label: `Switch to ${resolveTheme(theme) === 'light' ? 'dark' : 'light'} theme`,
+        icon: resolveTheme(theme) === 'light' ? 'moon' : 'sun',
         run: () => {
-          set({ theme: theme === 'light' ? 'dark' : 'light' });
+          set({ theme: resolveTheme(theme) === 'light' ? 'dark' : 'light' });
           close();
         },
       },
@@ -99,7 +102,7 @@ export function Palette() {
         id: 'a-backup',
         group: 'Actions',
         label: 'Back up now',
-        icon: 'import',
+        icon: 'backup',
         run: () => {
           close();
           void api('POST', '/backups').then(() =>
@@ -112,7 +115,7 @@ export function Palette() {
         group: 'Actions',
         label: 'Keyboard shortcuts',
         hint: '?',
-        icon: 'star',
+        icon: 'keyboard',
         run: () => {
           close();
           set({ help: true });
@@ -129,7 +132,8 @@ export function Palette() {
           group: 'Titles',
           label: entry.title,
           hint: look.catName(entry),
-          icon: 'book',
+          icon: entry.library === 'reading' ? 'book' : 'video',
+          dot: look.color(entry),
           run: () => {
             close();
             set({ drawerId: entry.id });
@@ -205,8 +209,8 @@ export function Palette() {
         tabIndex={-1}
         onKeyDown={onKey}
       >
-        <div className="search" style={{ maxWidth: 'none' }}>
-          <Icon name="search" size={16} />
+        <div className="palette-search">
+          <Icon name="search" size={18} />
           <input
             ref={ref}
             role="combobox"
@@ -217,6 +221,7 @@ export function Palette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
+          {search.isFetching && <Icon name="loader" size={16} className="spin" />}
         </div>
         <ul id="palette-list" role="listbox" className="palette-list">
           {items.map((it, i) => {
@@ -239,25 +244,45 @@ export function Palette() {
                   onMouseEnter={() => setIdx(i)}
                   onClick={it.run}
                 >
-                  <Icon name={it.icon} size={15} /> <span className="truncate">{it.label}</span>
-                  {it.hint && (
-                    <span
-                      className="muted"
-                      style={{ marginLeft: 'auto', fontSize: 'var(--text-xs)' }}
-                    >
-                      {it.hint}
-                    </span>
+                  <span className="palette-icon">
+                    <Icon name={it.icon} size={16} />
+                  </span>
+                  {it.dot && (
+                    <span className="cat-dot" style={{ background: it.dot }} aria-hidden="true" />
                   )}
+                  <span className="truncate">{it.label}</span>
+                  {it.hint &&
+                    (it.hint.length <= 2 ? (
+                      <span className="palette-hint">
+                        <Kbd>{it.hint}</Kbd>
+                      </span>
+                    ) : (
+                      <span className="palette-hint">{it.hint}</span>
+                    ))}
+                  {i === idx && <Icon name="chevron-right" size={14} className="palette-go" />}
                 </li>
               </Fragment>
             );
           })}
           {items.length === 0 && (
-            <li className="muted" style={{ padding: 12 }}>
-              No results
+            <li className="palette-empty">
+              <Icon name="search-empty" size={20} />
+              No results for “{q}”
             </li>
           )}
         </ul>
+        <footer className="palette-foot" aria-hidden="true">
+          <span>
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd> to move
+          </span>
+          <span>
+            <Kbd>↵</Kbd> to open
+          </span>
+          <span>
+            <Kbd>esc</Kbd> to close
+          </span>
+        </footer>
       </div>
     </>
   );

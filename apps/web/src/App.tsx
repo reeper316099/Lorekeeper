@@ -35,10 +35,11 @@ function useTheme() {
     return () => mq.removeEventListener('change', apply);
   }, [theme]);
   useEffect(() => {
-    document.documentElement.style.setProperty('--accent', accent);
+    // The accent setting is the brand colour; tokens.css derives --primary, gradients and glows.
+    document.documentElement.style.setProperty('--brand', accent);
     document.documentElement.style.setProperty(
-      '--accent-ink',
-      readableTextColor(accent) === '#000000' ? '#1a0d08' : '#ffffff',
+      '--on-primary',
+      readableTextColor(accent) === '#000000' ? '#1a0b05' : '#ffffff',
     );
   }, [accent]);
 }
