@@ -124,8 +124,8 @@ export const ScalesSchema = z.object({ reading: ScaleSchema, watching: ScaleSche
 export type Scales = z.infer<typeof ScalesSchema>;
 
 export const SettingsSchema = z.object({
-  theme: z.enum(['dark', 'light', 'system']).default('dark'),
-  accent: z.string().default('#E5484D'),
+  theme: z.enum(['dark', 'light', 'system']).default('system'),
+  accent: z.string().default('#FF6B3D'),
   density: z.enum(['comfortable', 'compact']).default('comfortable'),
   defaultLibrary: z.enum(['all', 'reading', 'watching']).default('all'),
   hiddenTags: z.array(z.string()).default([]),

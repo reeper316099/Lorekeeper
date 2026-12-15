@@ -4,7 +4,7 @@ import type { Entry } from '@lorekeeper/shared';
 import { api, get } from '../lib/api';
 import { useLookup } from '../lib/helpers';
 import { useFocusTrap } from '../lib/focus';
-import { useUI, type Route } from '../lib/store';
+import { resolveTheme, useUI, type Route } from '../lib/store';
 import { Icon } from './ui';
 
 interface SearchResult {
@@ -76,10 +76,10 @@ export function Palette() {
       {
         id: 'a-theme',
         group: 'Actions',
-        label: `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`,
-        icon: theme === 'light' ? 'moon' : 'sun',
+        label: `Switch to ${resolveTheme(theme) === 'light' ? 'dark' : 'light'} theme`,
+        icon: resolveTheme(theme) === 'light' ? 'moon' : 'sun',
         run: () => {
-          set({ theme: theme === 'light' ? 'dark' : 'light' });
+          set({ theme: resolveTheme(theme) === 'light' ? 'dark' : 'light' });
           close();
         },
       },

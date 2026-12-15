@@ -26,15 +26,15 @@ export function Sparkline({
     >
       <defs>
         <linearGradient id="spark" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity="0.35" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--primary)" stopOpacity="0.35" />
+          <stop offset="1" stopColor="var(--primary)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <polygon points={`0,${height} ${pts.join(' ')} ${width},${height}`} fill="url(#spark)" />
       <polyline
         points={pts.join(' ')}
         fill="none"
-        stroke="var(--accent)"
+        stroke="var(--primary)"
         strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -278,7 +278,7 @@ export function Heatmap({ data, weeks = 26 }: { data: Record<string, number>; we
                   maxWidth: 14,
                   borderRadius: 3,
                   background: c.n
-                    ? `color-mix(in oklab, var(--accent) ${25 + (c.n / max) * 75}%, var(--surface-3))`
+                    ? `color-mix(in oklab, var(--primary) ${25 + (c.n / max) * 75}%, var(--surface-3))`
                     : 'var(--surface-3)',
                 }}
               />

@@ -164,7 +164,7 @@ function LinksEditor({ links, onChange }: { links: Link[]; onChange: (links: Lin
                   target="_blank"
                   rel="noopener noreferrer"
                   className="truncate"
-                  style={{ color: 'var(--accent-text)' }}
+                  style={{ color: 'var(--primary-text)' }}
                   title={l.url}
                 >
                   {label}

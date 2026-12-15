@@ -251,7 +251,7 @@ export function AniListPanel({ entry }: { entry: Entry }) {
           href={link}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: 'var(--accent-text)', marginLeft: 'auto' }}
+          style={{ color: 'var(--primary-text)', marginLeft: 'auto' }}
         >
           Open on AniList ↗
         </a>
@@ -277,7 +277,7 @@ export function AniListPanel({ entry }: { entry: Entry }) {
           {desc.length > 220 && (
             <button
               className="linklike"
-              style={{ color: 'var(--accent-text)' }}
+              style={{ color: 'var(--primary-text)' }}
               onClick={() => setMore(!more)}
             >
               {more ? 'Show less' : 'Read more'}

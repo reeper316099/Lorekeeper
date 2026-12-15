@@ -342,7 +342,7 @@ type Settings struct {
 
 func DefaultSettings() Settings {
 	return Settings{
-		Theme: "dark", Accent: "#E5484D", Density: "comfortable", DefaultLibrary: "all",
+		Theme: "system", Accent: "#FF6B3D", Density: "comfortable", DefaultLibrary: "all",
 		HiddenTags:           []string{},
 		LabelOverrides:       map[string]string{"extra1": "Left off"},
 		Backup:               BackupSettings{Keep: 20, OnLaunchHours: 6},

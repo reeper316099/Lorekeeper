@@ -1,73 +1,3 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html,
-body,
-#root {
-  height: 100%;
-}
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 400 var(--text-md)/1.45 var(--font-body);
-  -webkit-font-smoothing: antialiased;
-  transition:
-    background var(--dur) var(--ease),
-    color var(--dur) var(--ease);
-}
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-}
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-::selection {
-  background: color-mix(in oklab, var(--accent) 40%, transparent);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-.muted {
-  color: var(--text-muted);
-}
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-kbd {
-  font: 600 0.7rem var(--font-body);
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--surface-3);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-}
-
 /* ---------- shell ---------- */
 .app {
   display: grid;
@@ -103,7 +33,7 @@ kbd {
   display: grid;
   place-items: center;
   box-shadow: var(--glow-accent);
-  color: var(--accent-ink);
+  color: var(--on-primary);
   flex: none;
 }
 .brand-name {
@@ -137,7 +67,7 @@ kbd {
 .nav-item[aria-current='page'] {
   background: var(--surface-3);
   color: var(--text);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--primary);
 }
 .nav-label {
   font-size: var(--text-xs);
@@ -205,7 +135,7 @@ kbd {
 }
 .search input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--primary);
   box-shadow: var(--glow-accent);
 }
 .search .icon {
@@ -261,7 +191,7 @@ kbd {
 .btn.primary {
   background: var(--gradient-primary);
   border-color: transparent;
-  color: var(--accent-ink);
+  color: var(--on-primary);
   font-weight: 600;
   box-shadow: var(--glow-accent);
 }
@@ -287,7 +217,7 @@ kbd {
 }
 .btn[aria-pressed='true'] {
   background: var(--surface-3);
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 .seg {
   display: inline-flex;
@@ -325,8 +255,8 @@ kbd {
   max-width: 100%;
 }
 .chip.tone-in_progress {
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
-  color: color-mix(in oklab, var(--accent) 70%, var(--text));
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
+  color: color-mix(in oklab, var(--primary) 70%, var(--text));
 }
 .chip.tone-completed {
   background: color-mix(in oklab, var(--success) 20%, transparent);
@@ -395,7 +325,7 @@ kbd {
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 .textarea {
   min-height: 72px;
@@ -415,7 +345,7 @@ kbd {
   border-color: var(--border);
 }
 input[type='checkbox'] {
-  accent-color: var(--accent);
+  accent-color: var(--primary);
   width: 15px;
   height: 15px;
 }
@@ -522,7 +452,7 @@ input[type='checkbox'] {
 .toast button {
   background: none;
   border: 0;
-  color: var(--accent);
+  color: var(--primary);
   font-weight: 600;
 }
 
@@ -541,8 +471,8 @@ input[type='checkbox'] {
   color: var(--text-muted);
 }
 .badge-n {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   border-radius: 999px;
   padding: 0 6px;
   font-size: 0.7rem;
@@ -577,10 +507,10 @@ input[type='checkbox'] {
   background: var(--surface);
 }
 .trow.sel {
-  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 10%, var(--surface));
 }
 .trow.cursor {
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 .thead {
   position: sticky;
@@ -628,7 +558,7 @@ input[type='checkbox'] {
   font-weight: 500;
 }
 .cell-title button:hover {
-  color: var(--accent);
+  color: var(--primary);
 }
 .cover {
   flex: none;
@@ -663,8 +593,8 @@ input[type='checkbox'] {
   padding: 0;
 }
 .step:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 .bar {
   height: 4px;
@@ -717,10 +647,10 @@ input[type='checkbox'] {
 .card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
-  border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
 }
 .card.sel {
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 .card .art {
   flex: 1;
@@ -770,7 +700,7 @@ input[type='checkbox'] {
   text-align: left;
 }
 .card .t:hover {
-  color: var(--accent);
+  color: var(--primary);
 }
 
 /* ---------- drawer ---------- */
@@ -880,17 +810,6 @@ input[type='checkbox'] {
 .empty h2 {
   font-size: var(--text-xl);
 }
-.skeleton {
-  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-  border-radius: var(--radius-md);
-}
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
 .swatches {
   display: flex;
   gap: 6px;
@@ -943,7 +862,7 @@ input[type='checkbox'] {
 }
 .stat-btn:hover {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 .stat-value {
   font: 700 2rem/1.1 var(--font-display);
@@ -1002,7 +921,7 @@ input[type='checkbox'] {
     transform var(--dur) var(--ease);
 }
 .shelf-card:hover {
-  border-color: var(--accent);
+  border-color: var(--primary);
   transform: translateY(-1px);
 }
 .linklike {
@@ -1014,7 +933,7 @@ input[type='checkbox'] {
   min-width: 0;
 }
 .linklike:hover {
-  color: var(--accent);
+  color: var(--primary);
 }
 .minilist {
   list-style: none;
@@ -1086,12 +1005,12 @@ input[type='checkbox'] {
 }
 .stepper li[aria-current='step'] {
   color: var(--text);
-  border-color: var(--accent);
+  border-color: var(--primary);
 }
 .stepper li[aria-current='step'] span,
 .stepper li.done span {
   background: var(--gradient-primary);
-  color: var(--accent-ink);
+  color: var(--on-primary);
 }
 .dropzone {
   display: grid;
@@ -1105,8 +1024,8 @@ input[type='checkbox'] {
     background var(--dur);
 }
 .dropzone:hover {
-  border-color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 6%, transparent);
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
 }
 .sheet {
   background: var(--surface-2);
@@ -1178,7 +1097,7 @@ input[type='checkbox'] {
 }
 .palette-item.active {
   background: var(--surface-3);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--primary);
 }
 
 /* ---------- anilist ---------- */
@@ -1248,7 +1167,7 @@ input[type='checkbox'] {
   overflow: hidden;
 }
 .cand-title:hover {
-  color: var(--accent);
+  color: var(--primary);
 }
 
 /* ---------- polish: motion, skip link, focus ---------- */
@@ -1259,8 +1178,8 @@ input[type='checkbox'] {
   z-index: 100;
   padding: 8px 14px;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
   text-decoration: none;
   transition: top var(--dur) var(--ease);

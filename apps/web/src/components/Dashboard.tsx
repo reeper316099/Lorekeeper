@@ -11,7 +11,7 @@ import { QueryError } from './ErrorBoundary';
 import { Cover, Empty, GENERIC_STATUS, Icon } from './ui';
 
 const STATUS_COLORS: Record<string, string> = {
-  in_progress: 'var(--accent)',
+  in_progress: 'var(--primary)',
   completed: 'var(--success)',
   planned: 'var(--text-muted)',
   on_hold: 'var(--warning)',

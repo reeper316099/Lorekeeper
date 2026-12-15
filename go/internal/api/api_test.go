@@ -430,7 +430,7 @@ func TestSettingsScalesBackupsRoundTrip(t *testing.T) {
 			t.Errorf("PUT /settings %v must be 400", bad)
 		}
 	}
-	if e.call("PUT", "/settings", map[string]any{}).m()["theme"] != "dark" {
+	if e.call("PUT", "/settings", map[string]any{}).m()["theme"] != "system" {
 		t.Error("an empty settings body means defaults, as with Zod")
 	}
 	keep := e.call("POST", "/entries", map[string]any{"title": "keep", "categoryId": rom}).m()["id"].(string)

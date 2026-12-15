@@ -7,7 +7,7 @@ import { getBridge } from '../lib/bridge';
 import { useUI } from '../lib/store';
 
 const ACCENTS = [
-  '#f2603c',
+  '#ff6b3d',
   '#e8486f',
   '#f5b544',
   '#3ecf8e',

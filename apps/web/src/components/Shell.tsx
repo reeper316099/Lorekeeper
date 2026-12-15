@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { APP_NAME } from '@lorekeeper/shared';
 import { useCategories, useMeta } from '../lib/queries';
-import { useUI, type Route } from '../lib/store';
+import { resolveTheme, useUI, type Route } from '../lib/store';
 import { Icon, Modal } from './ui';
 
 const NAV: { route: Route; label: string; icon: string }[] = [
@@ -76,7 +76,7 @@ export function Sidebar() {
       <div className="side-foot">
         <button
           className="nav-item"
-          onClick={() => set({ theme: theme === 'dark' ? 'light' : 'dark' })}
+          onClick={() => set({ theme: resolveTheme(theme) === 'dark' ? 'light' : 'dark' })}
           aria-label="Toggle theme"
         >
           <Icon name={theme === 'light' ? 'sun' : 'moon'} />{' '}
