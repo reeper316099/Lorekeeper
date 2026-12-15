@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { APP_NAME } from '@lorekeeper/shared';
 import { useCategories, useMeta } from '../lib/queries';
 import { resolveTheme, useUI, type Route } from '../lib/store';
-import { Icon, Modal } from './ui';
+import { Icon, Modal, type IconName } from './ui';
 
-const NAV: { route: Route; label: string; icon: string }[] = [
+const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: 'dashboard', label: 'Dashboard', icon: 'dash' },
   { route: 'library', label: 'Library', icon: 'library' },
   { route: 'categories', label: 'Categories', icon: 'folder' },
@@ -164,10 +164,10 @@ export function HelpModal() {
     <Modal title="Keyboard shortcuts" onClose={() => set({ help: false })}>
       <div className="help-grid">
         {rows.map(([k, v]) => (
-          <>
-            <kbd key={k}>{k}</kbd>
-            <span key={v}>{v}</span>
-          </>
+          <Fragment key={k}>
+            <kbd>{k}</kbd>
+            <span>{v}</span>
+          </Fragment>
         ))}
       </div>
     </Modal>

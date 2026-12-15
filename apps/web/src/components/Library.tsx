@@ -242,7 +242,7 @@ function GridView({
                   ? Math.min(100, (e.current.number / e.totalUnits) * 100)
                   : null;
               return (
-                <article key={e.id} className={`card ${selected.includes(e.id) ? 'sel' : ''}`}>
+                <article key={e.id} className={`tile ${selected.includes(e.id) ? 'sel' : ''}`}>
                   <div
                     className="art"
                     style={{

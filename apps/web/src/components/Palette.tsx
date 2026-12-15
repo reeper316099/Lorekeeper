@@ -5,7 +5,7 @@ import { api, get } from '../lib/api';
 import { useLookup } from '../lib/helpers';
 import { useFocusTrap } from '../lib/focus';
 import { resolveTheme, useUI, type Route } from '../lib/store';
-import { Icon } from './ui';
+import { Icon, type IconName } from './ui';
 
 interface SearchResult {
   entries: { entry: Entry; score: number }[];
@@ -17,7 +17,7 @@ interface Item {
   group: string;
   label: string;
   hint?: string;
-  icon: string;
+  icon: IconName;
   run: () => void;
 }
 

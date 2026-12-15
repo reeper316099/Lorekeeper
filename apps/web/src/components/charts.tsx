@@ -1,16 +1,23 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
-/** Small SVG charts themed from CSS tokens. Everything is keyboard-reachable via titles and lists. */
+/**
+ * Small SVG/CSS charts coloured only from design tokens (--chart-*, --status-*), so they follow
+ * the theme and the user's accent. Each chart has a text alternative (role="img" + label, titles
+ * and a visible legend or value list).
+ */
 
 export function Sparkline({
   values,
   width = 120,
   height = 36,
+  label = 'Activity over the last 30 days',
 }: {
   values: number[];
   width?: number;
   height?: number;
+  label?: string;
 }) {
+  const id = useId();
   const max = Math.max(1, ...values);
   const step = width / Math.max(1, values.length - 1);
   const pts = values.map(
@@ -22,19 +29,19 @@ export function Sparkline({
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label="Activity over the last 30 days"
+      aria-label={label}
     >
       <defs>
-        <linearGradient id="spark" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="var(--primary)" stopOpacity="0.35" />
-          <stop offset="1" stopColor="var(--primary)" stopOpacity="0" />
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="var(--chart-1)" stopOpacity="0.32" />
+          <stop offset="1" stopColor="var(--chart-1)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <polygon points={`0,${height} ${pts.join(' ')} ${width},${height}`} fill="url(#spark)" />
+      <polygon points={`0,${height} ${pts.join(' ')} ${width},${height}`} fill={`url(#${id})`} />
       <polyline
         points={pts.join(' ')}
         fill="none"
-        stroke="var(--primary)"
+        stroke="var(--chart-1)"
         strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -51,49 +58,49 @@ export interface Slice {
 
 export function Donut({
   slices,
-  size = 170,
+  size = 168,
   centerLabel,
+  label = 'Status breakdown',
 }: {
   slices: Slice[];
   size?: number;
   centerLabel?: string;
+  label?: string;
 }) {
   const total = slices.reduce((s, x) => s + x.value, 0);
-  const r = size / 2 - 14;
+  const stroke = 16;
+  const r = size / 2 - stroke;
   const c = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        role="img"
-        aria-label="Status breakdown"
-      >
+    <div className="donut">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--surface-3)"
-          strokeWidth="18"
+          stroke="var(--surface-hover)"
+          strokeWidth={stroke}
         />
         {total > 0 &&
           slices
             .filter((s) => s.value > 0)
             .map((s) => {
               const len = (s.value / total) * c;
+              const gap = slices.filter((x) => x.value > 0).length > 1 ? 3 : 0;
               const el = (
                 <circle
                   key={s.label}
+                  className="slice"
                   cx={size / 2}
                   cy={size / 2}
                   r={r}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth="18"
-                  strokeDasharray={`${Math.max(0, len - 2)} ${c - len + 2}`}
+                  strokeWidth={stroke}
+                  strokeLinecap="butt"
+                  strokeDasharray={`${Math.max(0, len - gap)} ${c - len + gap}`}
                   strokeDashoffset={-offset}
                   transform={`rotate(-90 ${size / 2} ${size / 2})`}
                 >
@@ -105,37 +112,29 @@ export function Donut({
             })}
         <text
           x="50%"
-          y="48%"
+          y="49%"
           textAnchor="middle"
-          fontSize="26"
+          fontSize="28"
           fontWeight="700"
           fill="var(--text)"
           fontFamily="var(--font-display)"
         >
           {total}
         </text>
-        <text x="50%" y="62%" textAnchor="middle" fontSize="11" fill="var(--text-muted)">
+        <text x="50%" y="62%" textAnchor="middle" fontSize="12" fill="var(--text-muted)">
           {centerLabel ?? 'titles'}
         </text>
       </svg>
-      <ul
-        style={{
-          listStyle: 'none',
-          margin: 0,
-          padding: 0,
-          display: 'grid',
-          gap: 6,
-          fontSize: 'var(--text-sm)',
-        }}
-      >
+      <ul className="chart-legend">
         {slices.map((s) => (
-          <li key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="cat-dot" style={{ background: s.color }} /> {s.label}
-            <span
-              className="muted"
-              style={{ marginLeft: 'auto', paddingLeft: 16, fontVariantNumeric: 'tabular-nums' }}
-            >
+          <li key={s.label}>
+            <span className="cat-dot" style={{ background: s.color }} aria-hidden="true" />
+            {s.label}
+            <span className="value">
               {s.value}
+              {total > 0 && (
+                <span className="sr-only"> ({Math.round((s.value / total) * 100)}%)</span>
+              )}
             </span>
           </li>
         ))}
@@ -146,45 +145,31 @@ export function Donut({
 
 export function VBars({
   data,
-  height = 150,
+  height = 140,
+  label = 'Distribution',
 }: {
   data: { label: string; value: number }[];
   height?: number;
+  label?: string;
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
     <div
+      className="vbars"
       role="img"
-      aria-label="Distribution"
-      style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: height + 22 }}
+      aria-label={`${label}: ${data.map((d) => `${d.label} ${d.value}`).join(', ')}`}
+      style={{ height: height + 40 }}
     >
-      {data.map((d) => (
-        <div
-          key={d.label}
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 4,
-          }}
-          title={`${d.label}: ${d.value}`}
-        >
-          <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-            {d.value || ''}
-          </span>
-          <div
-            style={{
-              width: '100%',
-              height: Math.max(3, (d.value / max) * height),
-              borderRadius: '6px 6px 2px 2px',
-              background: d.value ? 'var(--gradient-primary)' : 'var(--surface-3)',
-              transition: 'height 300ms var(--ease)',
-            }}
+      {data.map((d, i) => (
+        <div key={d.label} className="vbar" title={`${d.label}: ${d.value}`}>
+          <span className="t-num">{d.value || ''}</span>
+          <span
+            className={`vbar-fill ${d.value ? 'on' : ''}`}
+            style={
+              { height: Math.max(4, (d.value / max) * height), '--i': i } as React.CSSProperties
+            }
           />
-          <span className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-            {d.label}
-          </span>
+          <span>{d.label}</span>
         </div>
       ))}
     </div>
@@ -200,41 +185,33 @@ export function HBars({
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
-    <div style={{ display: 'grid', gap: 7 }}>
+    <div className="hbars">
       {data.map((d) => (
         <button
           key={d.label}
+          type="button"
+          className="hbar"
           onClick={() => onPick?.(d.label)}
           disabled={!onPick}
           title={`${d.label}: ${d.value}`}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '110px 1fr 30px',
-            gap: 10,
-            alignItems: 'center',
-            background: 'none',
-            border: 0,
-            padding: 0,
-            textAlign: 'left',
-            cursor: onPick ? 'pointer' : 'default',
-          }}
         >
-          <span className="truncate" style={{ fontSize: 'var(--text-sm)' }}>
-            {d.label}
-          </span>
-          <span className="bar" style={{ height: 8 }}>
+          <span className="truncate">{d.label}</span>
+          <span className="progress sm" aria-hidden="true">
             <i style={{ width: `${(d.value / max) * 100}%`, background: d.color ?? undefined }} />
           </span>
-          <span className="muted" style={{ fontSize: 'var(--text-xs)', textAlign: 'right' }}>
-            {d.value}
-          </span>
+          <span className="value">{d.value}</span>
         </button>
       ))}
     </div>
   );
 }
 
-/** GitHub-style yearly heatmap (last ~26 weeks) from { 'YYYY-MM-DD': count }. */
+const heat = (n: number, max: number) =>
+  n
+    ? `color-mix(in oklab, var(--chart-2) ${Math.round(25 + (n / max) * 75)}%, var(--surface-hover))`
+    : 'var(--surface-hover)';
+
+/** Activity heatmap (last ~26 weeks) from { 'YYYY-MM-DD': count }. */
 export function Heatmap({ data, weeks = 26 }: { data: Record<string, number>; weeks?: number }) {
   const [hover, setHover] = useState<string | null>(null);
   const today = new Date();
@@ -243,6 +220,7 @@ export function Heatmap({ data, weeks = 26 }: { data: Record<string, number>; we
   start.setDate(start.getDate() - (weeks * 7 - 1) - today.getDay());
   const max = Math.max(1, ...Object.values(data));
   const cols: { key: string; n: number }[][] = [];
+  let total = 0;
   for (let w = 0; w < weeks + 1; w++) {
     const col: { key: string; n: number }[] = [];
     for (let d = 0; d < 7; d++) {
@@ -250,44 +228,43 @@ export function Heatmap({ data, weeks = 26 }: { data: Record<string, number>; we
       dt.setDate(start.getDate() + w * 7 + d);
       if (dt > today) break;
       const key = dt.toISOString().slice(0, 10);
-      col.push({ key, n: data[key] ?? 0 });
+      const n = data[key] ?? 0;
+      total += n;
+      col.push({ key, n });
     }
     cols.push(col);
   }
   return (
     <div>
       <div
-        style={{
-          display: 'grid',
-          gap: 3,
-          gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`,
-        }}
+        className="heatmap"
+        style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))` }}
         role="img"
-        aria-label="Activity heatmap"
+        aria-label={`Activity heatmap: ${total} updates in the last ${weeks} weeks`}
       >
         {cols.map((col, i) => (
-          <div key={i} style={{ display: 'grid', gap: 3, alignContent: 'start' }}>
+          <div key={i} className="heatmap-col">
             {col.map((c) => (
               <span
                 key={c.key}
+                className="heatmap-cell"
                 onMouseEnter={() => setHover(`${c.key}: ${c.n} update${c.n === 1 ? '' : 's'}`)}
                 onMouseLeave={() => setHover(null)}
-                style={{
-                  width: '100%',
-                  aspectRatio: '1',
-                  maxWidth: 14,
-                  borderRadius: 3,
-                  background: c.n
-                    ? `color-mix(in oklab, var(--primary) ${25 + (c.n / max) * 75}%, var(--surface-3))`
-                    : 'var(--surface-3)',
-                }}
+                style={{ background: heat(c.n, max) }}
               />
             ))}
           </div>
         ))}
       </div>
-      <div className="muted" style={{ fontSize: 'var(--text-xs)', marginTop: 8, minHeight: 16 }}>
-        {hover ?? 'Hover a day'}
+      <div className="heatmap-foot">
+        <span>{hover ?? `${total} update${total === 1 ? '' : 's'} in ${weeks} weeks`}</span>
+        <span className="heatmap-scale" aria-hidden="true">
+          Less
+          {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+            <i key={f} style={{ background: heat(f * max, max) }} />
+          ))}
+          More
+        </span>
       </div>
     </div>
   );

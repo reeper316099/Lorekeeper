@@ -8,17 +8,7 @@ import { useUI } from '../lib/store';
 import { CountUp } from './CountUp';
 import { Donut, HBars, Heatmap, Sparkline, VBars } from './charts';
 import { QueryError } from './ErrorBoundary';
-import { Cover, Empty, GENERIC_STATUS, Icon } from './ui';
-
-const STATUS_COLORS: Record<string, string> = {
-  in_progress: 'var(--primary)',
-  completed: 'var(--success)',
-  planned: 'var(--text-muted)',
-  on_hold: 'var(--warning)',
-  dropped: 'var(--danger)',
-  repeating: 'var(--secondary)',
-  none: 'var(--surface-3)',
-};
+import { Cover, Empty, GENERIC_STATUS, Icon, statusColor } from './ui';
 
 function Card({
   title,
@@ -243,7 +233,7 @@ export function Dashboard() {
   const statusSlices = Object.entries(o.byStatus).map(([k, v]) => ({
     label: k === 'none' ? 'No status' : (GENERIC_STATUS[k as keyof typeof GENERIC_STATUS] ?? k),
     value: v,
-    color: STATUS_COLORS[k] ?? 'var(--surface-3)',
+    color: statusColor(k),
   }));
 
   return (
