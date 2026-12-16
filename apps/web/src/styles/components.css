@@ -232,9 +232,7 @@
   height: 3px;
   border-radius: 2px 2px 0 0;
   background: var(--secondary);
-  transition:
-    transform var(--dur-base) var(--ease-in-out),
-    width var(--dur-base) var(--ease-in-out);
+  transition: transform var(--dur-base) var(--ease-in-out);
 }
 
 /* ======================================================================
@@ -380,7 +378,6 @@
   height: 100%;
   border-radius: inherit;
   background: var(--gradient-primary);
-  transition: width var(--dur-slow) var(--ease-out);
 }
 .progress.tone-success > i {
   background: var(--success);
@@ -472,10 +469,7 @@
 }
 .card.interactive {
   cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .card.interactive:hover {
   transform: translateY(-2px);
@@ -535,10 +529,7 @@
 .stat.interactive,
 .stat.stat-btn {
   cursor: pointer;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .stat.interactive:hover,
 .stat.stat-btn:hover {
@@ -1017,9 +1008,7 @@ input[type='checkbox']:hover:not(:checked) {
   border-radius: 50%;
   border: 2px solid var(--surface);
   box-shadow: 0 0 0 1px var(--border);
-  transition:
-    transform var(--dur-fast) var(--ease-spring),
-    box-shadow var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-spring);
 }
 .swatch:hover {
   transform: scale(1.1);
@@ -1489,7 +1478,6 @@ input[type='checkbox']:hover:not(:checked) {
 }
 .table tbody tr,
 .maptable tbody tr {
-  transition: background-color var(--dur-fast) var(--ease-out);
 }
 .table tbody tr:hover,
 .maptable tbody tr:hover {
@@ -1564,7 +1552,6 @@ input[type='checkbox']:hover:not(:checked) {
   flex-wrap: wrap;
 }
 .donut circle.slice {
-  transition: stroke-width var(--dur-fast) var(--ease-out);
 }
 .donut circle.slice:hover {
   stroke-width: 22;

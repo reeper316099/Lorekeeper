@@ -214,7 +214,7 @@ export function SettingsPage() {
       <div className="screen settings">
         <PageHeader
           title="Settings"
-          description="Appearance, labels, backups and where your data lives. Changes save as you make them."
+          description="The workshop: appearance, labels, backups and where your data lives. Changes save as you make them."
         />
         <div className="settings-layout">
           <nav className="settings-nav" aria-label="Settings sections">

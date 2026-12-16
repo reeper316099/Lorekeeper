@@ -56,7 +56,7 @@ export function ErrorState({
   );
 }
 
-/** A shimmering placeholder block. */
+/** A placeholder block that pulses. */
 export function Skeleton({
   height = 16,
   width,

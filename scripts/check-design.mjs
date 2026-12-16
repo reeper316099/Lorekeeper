@@ -3,7 +3,9 @@
  * Design guard: the Arcane Library keeps every visual decision in tokens.css, so this fails when
  *   1. a colour literal (#hex, rgb(), hsl()) appears in a stylesheet other than tokens.css,
  *   2. spacing or a radius uses a raw px value that is not on the scale, or
- *   3. a component hard-codes a colour (a literal in .ts/.tsx) without an explicit reason.
+ *   3. a transition or keyframe animates anything but opacity and transform (visibility is allowed:
+ *      it only flips at the end), or
+ *   4. a component hard-codes a colour (a literal in .ts/.tsx) without an explicit reason.
  *
  * Scale for padding, margin, gap and border-radius: 0, 1, 2, 4, 8, 12, 16, 24, 32, 48, 64 px
  * (the --space-* and --radius-* tokens). Anything else should be a var(--…) or a calc() of them.
@@ -33,6 +35,35 @@ function walk(dir) {
 }
 const rel = (p) => path.relative(root, p);
 const problems = [];
+let inKeyframes = 0;
+const MOTION_OK = new Set(['transform', 'opacity', 'visibility']);
+
+/** Rule 3: only compositor-friendly properties may animate. */
+function motion(file, i, line, raw) {
+  if (/@keyframes/.test(line)) inKeyframes = 1;
+  const t = /(?:^|[\s{;])transition(?:-property)?\s*:\s*([^;}]+)/.exec(line);
+  if (t) {
+    const parts = t[1].split(/,(?![^(]*\))/).map((p) => p.trim().split(/\s+/)[0]);
+    for (const p of parts)
+      if (p && p !== 'none' && !MOTION_OK.has(p))
+        problems.push(
+          `${rel(file)}:${i + 1}: transition on '${p}' (only opacity and transform): ${raw.trim()}`,
+        );
+  }
+  if (inKeyframes) {
+    const d = /^\s*([a-z-]+)\s*:/.exec(line);
+    if (
+      d &&
+      !MOTION_OK.has(d[1]) &&
+      !/^(from|to|\d+%)$/.test(d[1]) &&
+      d[1] !== 'animation-timing-function'
+    )
+      problems.push(
+        `${rel(file)}:${i + 1}: keyframe animates '${d[1]}' (only opacity and transform): ${raw.trim()}`,
+      );
+    if (/^\s*}\s*$/.test(line) && /^}/.test(raw)) inKeyframes = 0;
+  }
+}
 
 for (const file of walk(src)) {
   const text = readFileSync(file, 'utf8');
@@ -55,6 +86,7 @@ for (const file of walk(src)) {
         inComment = true;
       }
       if (ok) return;
+      motion(file, i, line, raw);
       if (COLOR.test(line.replace(/url\([^)]*\)/g, '')))
         problems.push(`${rel(file)}:${i + 1}: colour literal, use a token: ${raw.trim()}`);
       const decl = /^\s*([\w-]+)\s*:\s*([^;{}]+);?\s*$/.exec(line);

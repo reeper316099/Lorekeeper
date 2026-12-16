@@ -334,7 +334,7 @@ export function Dashboard() {
         <Card
           title="Continue"
           icon="flame"
-          description="Pick up where you left off"
+          description="Volumes open on your desk. Pick up where you left off."
           className="continue"
           action={
             <Button
@@ -357,7 +357,7 @@ export function Dashboard() {
             </div>
           ) : (
             <Empty compact icon="flame" title="Nothing in progress">
-              Start something from your backlog.
+              Open something from your backlog and it will wait here for you.
             </Empty>
           )}
         </Card>

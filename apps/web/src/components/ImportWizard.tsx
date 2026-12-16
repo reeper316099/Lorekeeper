@@ -153,7 +153,7 @@ function Backups() {
     <Card
       title="Backups"
       icon="backup"
-      description="Automatic snapshots happen on launch, before imports and before bulk deletes."
+      description="The vault: automatic snapshots happen on launch, before imports and before bulk deletes."
       action={
         <Button size="sm" icon="plus" loading={busy && !confirming} onClick={() => void create()}>
           Back up now
@@ -161,7 +161,9 @@ function Backups() {
       }
     >
       {list.data?.length === 0 ? (
-        <Empty compact icon="backup" title="No backups yet" />
+        <Empty compact icon="backup" title="No backups yet">
+          Snapshots are listed here once there are any.
+        </Empty>
       ) : (
         <ul className="mgr-list backup-list">
           {(list.data ?? []).map((b) => (
@@ -378,7 +380,7 @@ export function ImportPage() {
       <div className="screen">
         <PageHeader
           title="Import & export"
-          description="Bring in your spreadsheets, download copies, and manage backups."
+          description="The bindery: bring in your spreadsheets, download copies, and manage backups."
         >
           <Stepper step={step} />
         </PageHeader>

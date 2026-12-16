@@ -32,9 +32,6 @@ body {
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition:
-    background-color var(--dur-base) var(--ease-out),
-    color var(--dur-base) var(--ease-out);
 }
 
 /* ---------- type scale ---------- */
@@ -319,9 +316,9 @@ body::before {
     transform: translateX(-24px);
   }
 }
-@keyframes lk-shimmer {
-  to {
-    background-position: -200% 0;
+@keyframes lk-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 @keyframes lk-spin {
@@ -339,18 +336,12 @@ body::before {
   animation: lk-fade var(--dur-base) var(--ease-out) backwards;
 }
 
-/* Skeleton loader: a shimmering placeholder block. */
+/* Skeleton loader: a placeholder block that breathes (opacity only). */
 .skeleton {
   display: block;
   border-radius: var(--radius-md);
-  background: linear-gradient(
-    90deg,
-    var(--surface) 25%,
-    var(--surface-hover) 50%,
-    var(--surface) 75%
-  );
-  background-size: 200% 100%;
-  animation: lk-shimmer 1.4s linear infinite;
+  background: var(--surface-hover);
+  animation: lk-pulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -367,6 +358,16 @@ body::before {
     animation: none;
     background: var(--surface-hover);
   }
+}
+
+/* Plain reading also stops all motion, same as the OS "reduce motion" preference. */
+:root[data-plain] *,
+:root[data-plain] *::before,
+:root[data-plain] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (forced-colors: active) {
