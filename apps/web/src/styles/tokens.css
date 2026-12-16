@@ -142,7 +142,7 @@
   --brass: #d2a24c;
   --brass-deep: #9c7428;
   --primary: var(--brand);
-  --primary-text: color-mix(in oklab, var(--brand) 60%, #ffffff);
+  --primary-text: var(--ink-dark, color-mix(in oklab, var(--brand) 60%, #ffffff));
   --primary-end: color-mix(in oklab, var(--brand) 55%, #ffd98a);
   --secondary: #4fb3a3; /* verdigris */
   --on-secondary: #0b1512;
@@ -219,7 +219,7 @@
   --brass: #7e5a0e;
   --brass-deep: #5e430a;
   --primary: color-mix(in oklab, var(--brand) 90%, #000000);
-  --primary-text: color-mix(in oklab, var(--brand) 52%, #000000);
+  --primary-text: var(--ink-light, color-mix(in oklab, var(--brand) 52%, #000000));
   --primary-end: color-mix(in oklab, var(--brand) 55%, #ffd98a);
   --secondary: #1b6f63;
   --on-secondary: #fff6e3;

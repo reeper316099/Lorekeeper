@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { INK_SURFACE } from '../lib/accent';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -62,6 +63,9 @@ function resolve(vars: Record<string, string>, value: string, depth = 0): RGB {
   if (depth > 10) throw new Error(`cycle resolving ${value}`);
   const v = value.trim();
   if (/^#[0-9a-f]{6}$/i.test(v)) return hexToRgb(v);
+  // var(--runtime-token, fallback): the runtime token is set by JS, so test the CSS fallback
+  const fb = /^var\((--[\w-]+), (.+)\)$/.exec(v);
+  if (fb) return resolve(vars, vars[fb[1]!] ?? fb[2]!, depth + 1);
   const ref = /^var\((--[\w-]+)\)$/.exec(v);
   if (ref) {
     const target = vars[ref[1]!];
@@ -93,7 +97,12 @@ const tint = (vars: Record<string, string>, token: string) =>
 const TEXT = 4.5; // normal text
 const UI = 3; // large text, icons, input borders, chart marks
 
-describe.each(Object.entries(themes))('%s theme tokens meet WCAG AA', (_name, vars) => {
+describe.each(Object.entries(themes))('%s theme tokens meet WCAG AA', (name, vars) => {
+  it('the accent-ink clamp targets the real darkest/lightest surface', () => {
+    const surface = INK_SURFACE[name as 'dark' | 'light'];
+    expect(resolve(vars, 'var(--surface-hover)')).toEqual(hexToRgb(surface));
+  });
+
   const c = (fg: string, bg: string) => contrast(resolve(vars, fg), resolve(vars, bg));
 
   it.each(['--bg', '--surface', '--surface-elevated', '--surface-hover'])(

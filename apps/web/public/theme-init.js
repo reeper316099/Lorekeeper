@@ -23,5 +23,7 @@
         : 'dark';
   }
   root.dataset.theme = theme === 'light' ? 'light' : 'dark';
-  if (accent && /^#[0-9a-f]{6}$/i.test(accent)) root.style.setProperty('--brand', accent);
+  // the old ember default is upgraded to brass by the app; until then keep the stylesheet default
+  if (accent && /^#[0-9a-f]{6}$/i.test(accent) && accent.toLowerCase() !== '#ff6b3d')
+    root.style.setProperty('--brand', accent);
 })();

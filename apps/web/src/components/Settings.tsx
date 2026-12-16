@@ -1,7 +1,7 @@
 // design-ok-file: user-selectable accent presets are data
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Scales, Settings } from '@lorekeeper/shared';
+import { APP_NAME, type Scales, type Settings } from '@lorekeeper/shared';
 import { api, get } from '../lib/api';
 import { useMeta, useScales, useSettings, useQueryClientInvalidate } from '../lib/queries';
 import { getBridge } from '../lib/bridge';
@@ -14,6 +14,7 @@ import {
   Icon,
   Input,
   Modal,
+  Ornament,
   PageHeader,
   Segmented,
   Select,
@@ -21,17 +22,18 @@ import {
   type IconName,
 } from './ui';
 
+/** Metals and inks: the accent recolours brass trim, links and highlights, never the wax seal. */
 const ACCENTS = [
-  '#d2a24c',
-  '#e8486f',
-  '#f5b544',
-  '#3ecf8e',
-  '#2fb8c9',
-  '#4f8cff',
-  '#9b7bff',
-  '#d46bd6',
-  '#a3b18a',
-  '#c9a27e',
+  { hex: '#d2a24c', name: 'Brass' },
+  { hex: '#e0b84a', name: 'Gold leaf' },
+  { hex: '#c8793c', name: 'Copper' },
+  { hex: '#aeb7c0', name: 'Silver' },
+  { hex: '#d0566a', name: 'Madder' },
+  { hex: '#3fa592', name: 'Verdigris' },
+  { hex: '#5b7fd0', name: 'Indigo' },
+  { hex: '#8a6ad0', name: 'Violet ink' },
+  { hex: '#9a6b3f', name: 'Sepia' },
+  { hex: '#7f9a56', name: 'Moss' },
 ];
 const STATUSES = [
   'planned',
@@ -257,18 +259,21 @@ export function SettingsPage() {
                 <div className="setting">
                   <div className="setting-text">
                     <span className="setting-label">Accent</span>
-                    <span className="setting-desc">Buttons, highlights and the active page.</span>
+                    <span className="setting-desc">
+                      Trim, links and highlights. Pick a metal or an ink.
+                    </span>
                   </div>
                   <div className="swatches">
                     {ACCENTS.map((c) => (
                       <button
-                        key={c}
+                        key={c.hex}
                         type="button"
                         className="swatch"
-                        aria-label={`Accent ${c}`}
-                        aria-pressed={accent.toLowerCase() === c}
-                        style={{ background: c }}
-                        onClick={() => appearance({ accent: c })}
+                        aria-label={`Accent ${c.name}`}
+                        title={c.name}
+                        aria-pressed={accent.toLowerCase() === c.hex}
+                        style={{ background: c.hex }}
+                        onClick={() => appearance({ accent: c.hex })}
                       />
                     ))}
                     <label
@@ -533,6 +538,22 @@ export function SettingsPage() {
                 <p className="card-empty">
                   Lorekeeper {meta?.appVersion} · data schema v{meta?.schemaVersion}. Everything
                   stays on this computer.
+                </p>
+              </Card>
+              <Card title="Ex Libris" icon="book" description="About this library">
+                <div className="bookplate">
+                  <Ornament name="sigil" size={56} className="bookplate-sigil" />
+                  <div className="bookplate-text">
+                    <p className="bookplate-name">{APP_NAME}</p>
+                    <p className="card-empty">
+                      Version {meta?.appVersion ?? '…'}. A private tracker for manga, manhwa,
+                      manhua, anime and TV. Nothing leaves this computer unless you export it.
+                    </p>
+                  </div>
+                </div>
+                <p className="card-empty">
+                  Set in Cinzel and EB Garamond (SIL Open Font License); icons from Lucide (ISC).
+                  Licence texts are in THIRD-PARTY-LICENSES.md in the project.
                 </p>
               </Card>
             </section>
