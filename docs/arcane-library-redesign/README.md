@@ -1,0 +1,13 @@
+# Arcane Library redesign
+
+A complete re-skin and restructure of Lorekeeper's UI as an old arcane library, in phases with a stop after each. Behaviour and data are frozen; only presentation changes.
+
+| Phase | Report                                              | Status                 |
+| ----- | --------------------------------------------------- | ---------------------- |
+| 0     | [Audit, mood study, metaphor map](phase-0-audit.md) | Done, waiting for "go" |
+
+Reference documents:
+
+- [Metaphor Map](METAPHOR-MAP.md): every screen mapped to its library equivalent.
+- [Feature Parity Map](FEATURE-PARITY-MAP.md): the checklist of everything that must keep working.
+- `before/`: baseline screenshots (synthetic data only).
