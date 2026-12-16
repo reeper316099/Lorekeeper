@@ -145,6 +145,7 @@
   --primary-text: color-mix(in oklab, var(--brand) 60%, #ffffff);
   --primary-end: color-mix(in oklab, var(--brand) 55%, #ffd98a);
   --secondary: #4fb3a3; /* verdigris */
+  --on-secondary: #0b1512;
   --secondary-ink: #6fcbbb;
   --accent: #d98b4e; /* copper */
 
@@ -221,6 +222,7 @@
   --primary-text: color-mix(in oklab, var(--brand) 52%, #000000);
   --primary-end: color-mix(in oklab, var(--brand) 55%, #ffd98a);
   --secondary: #1b6f63;
+  --on-secondary: #fff6e3;
   --secondary-ink: #145a50;
   --accent: #9a4f1c;
 

@@ -123,6 +123,10 @@ describe.each(Object.entries(themes))('%s theme tokens meet WCAG AA', (_name, va
 
   it('wax seals and the brass accent are readable (the Arcane Library materials)', () => {
     expect(c('var(--on-wax)', 'var(--wax)')).toBeGreaterThanOrEqual(TEXT);
+    expect(c('var(--on-secondary)', 'var(--secondary)')).toBeGreaterThanOrEqual(TEXT);
+    expect(
+      c('var(--on-wax)', 'color-mix(in oklab, var(--wax) 88%, var(--shade))'),
+    ).toBeGreaterThanOrEqual(TEXT);
     expect(c('var(--brass)', 'var(--bg)')).toBeGreaterThanOrEqual(UI);
     expect(c('var(--brass)', 'var(--surface)')).toBeGreaterThanOrEqual(UI);
     expect(c('var(--danger)', 'var(--surface)')).toBeGreaterThanOrEqual(UI);

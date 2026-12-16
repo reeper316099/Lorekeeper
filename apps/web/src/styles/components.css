@@ -16,7 +16,7 @@
   height: var(--btn-h);
   padding: 0 var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface-elevated);
   color: var(--text);
   font-size: var(--fs-small);
@@ -26,13 +26,8 @@
   text-decoration: none;
   box-shadow: var(--shadow-subtle);
   user-select: none;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out),
-    filter var(--dur-fast) var(--ease-out);
+  /* only transform animates; colour changes are instant (nothing else is animated on a button) */
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .btn:hover:not(:disabled) {
   background: var(--surface-hover);
@@ -65,23 +60,22 @@
   width: var(--btn-h);
   padding: 0;
 }
+/* Primary = a wax seal: the one red, raised control on a page. Fixed colour, so the accent
+   setting (brass) never changes what "the main action" looks like. */
 .btn.primary {
-  background: var(--gradient-primary);
-  border-color: transparent;
-  color: var(--on-primary);
+  background: var(--gradient-wax);
+  border-color: color-mix(in oklab, var(--wax) 65%, var(--shade));
+  color: var(--on-wax);
   box-shadow:
-    var(--glow-primary),
+    var(--shadow-raised),
     inset 0 1px 0 var(--highlight);
 }
 .btn.primary:hover:not(:disabled) {
-  background: var(--gradient-primary);
-  border-color: transparent;
-  filter: brightness(1.06) saturate(1.05);
+  background: color-mix(in oklab, var(--wax) 88%, var(--shade));
   transform: translateY(-1px);
 }
 .btn.primary:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
-  filter: brightness(0.97);
 }
 .btn.ghost {
   background: transparent;
@@ -118,8 +112,8 @@
 }
 .btn[aria-pressed='true'],
 .btn.is-active {
-  background: color-mix(in oklab, var(--primary) 14%, var(--surface-elevated));
-  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  background: color-mix(in oklab, var(--secondary) 16%, var(--surface-elevated));
+  border-color: var(--secondary);
   color: var(--text);
 }
 .btn.is-loading {
@@ -172,15 +166,11 @@
   height: 28px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
   font-size: var(--fs-small);
   font-weight: var(--fw-medium);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
 }
 .seg button:hover {
   color: var(--text);
@@ -188,7 +178,9 @@
 .seg button[aria-pressed='true'] {
   background: var(--surface-elevated);
   color: var(--text);
-  box-shadow: var(--shadow-subtle);
+  box-shadow:
+    var(--shadow-subtle),
+    inset 0 -2px 0 var(--secondary);
 }
 :root[data-theme='dark'] .seg button[aria-pressed='true'] {
   background: var(--surface-hover);
@@ -219,7 +211,6 @@
   font-weight: var(--fw-semibold);
   white-space: nowrap;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: color var(--dur-fast) var(--ease-out);
 }
 .tabs [role='tab']:hover {
   color: var(--text);
@@ -238,9 +229,9 @@
   position: absolute;
   left: 0;
   bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gradient-primary);
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--secondary);
   transition:
     transform var(--dur-base) var(--ease-in-out),
     width var(--dur-base) var(--ease-in-out);
@@ -254,9 +245,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1h);
-  height: 22px;
+  height: 24px;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm); /* a label pasted on a spine, not a pill */
+  border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   line-height: 1;
@@ -373,13 +365,14 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: var(--radius-full);
-  background: var(--surface-hover);
+  background: color-mix(in oklab, var(--text) 9%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--border);
   overflow: hidden;
 }
 .progress.sm {
-  height: 4px;
+  height: 6px;
 }
 .progress > i,
 .bar > i {
@@ -465,9 +458,11 @@
   min-width: 0;
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background: var(--gradient-surface), var(--surface);
+  background: var(--tex-paper), var(--gradient-surface), var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-subtle);
+  box-shadow:
+    var(--shadow-subtle),
+    inset 0 0 0 1px var(--highlight);
 }
 .card.span-2 {
   grid-column: span 2;
@@ -511,6 +506,7 @@
   border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--primary) 14%, transparent);
   color: var(--primary-text);
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
 }
 .card-desc {
   margin-top: 2px;
@@ -527,9 +523,11 @@
   min-width: 0;
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-lg);
-  background: var(--gradient-surface), var(--surface);
+  background: var(--tex-paper), var(--gradient-surface), var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-subtle);
+  box-shadow:
+    var(--shadow-subtle),
+    inset 0 0 0 1px var(--highlight);
   color: var(--text);
   text-align: left;
   overflow: hidden;
@@ -666,17 +664,14 @@
 .select,
 .textarea {
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--surface-elevated);
   border: 1px solid var(--border-strong);
+  border-bottom-width: 2px; /* a ruled line, like a ledger entry */
   color: var(--text);
-  font-size: var(--fs-small);
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+  font-size: var(--fs-body);
 }
 .input::placeholder,
 .textarea::placeholder {
@@ -694,9 +689,9 @@
 .select:focus-visible,
 .textarea:focus-visible {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 25%, transparent);
-  border-radius: var(--radius-md);
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 40%, transparent);
+  border-radius: var(--radius-sm);
 }
 .has-error .input,
 .has-error .select,
@@ -818,11 +813,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
-  font-size: var(--fs-small);
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+  font-size: var(--fs-body);
 }
 .search-input input::placeholder {
   color: var(--text-muted);
@@ -837,8 +828,8 @@
 .search-input input:focus-visible {
   outline: none;
   background: var(--surface-elevated);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 40%, transparent);
   border-radius: var(--radius-full);
 }
 .search-icon {
@@ -892,9 +883,6 @@
   border-radius: var(--radius-full);
   border: 1px solid var(--border-strong);
   background: var(--surface-hover);
-  transition:
-    background-color var(--dur-base) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out);
 }
 .toggle-thumb {
   position: absolute;
@@ -908,12 +896,12 @@
   transition: transform var(--dur-base) var(--ease-spring);
 }
 .toggle[aria-checked='true'] {
-  background: var(--primary);
-  border-color: transparent;
+  background: var(--secondary);
+  border-color: var(--secondary);
 }
 .toggle[aria-checked='true'] .toggle-thumb {
   transform: translateX(16px);
-  background: var(--on-primary);
+  background: var(--on-secondary);
 }
 .toggle:focus-visible {
   border-radius: var(--radius-full);
@@ -929,13 +917,10 @@ input[type='checkbox'] {
   width: 16px;
   height: 16px;
   margin: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   border: 1.5px solid var(--border-strong);
   background: var(--surface-elevated);
   cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
 }
 .checkbox::after,
 input[type='checkbox']::after {
@@ -943,7 +928,7 @@ input[type='checkbox']::after {
   width: 9px;
   height: 5px;
   margin-top: -2px;
-  border: 2px solid var(--on-primary);
+  border: 2px solid var(--on-secondary);
   border-top: 0;
   border-right: 0;
   transform: rotate(-45deg) scale(0);
@@ -951,8 +936,8 @@ input[type='checkbox']::after {
 }
 .checkbox:checked,
 input[type='checkbox']:checked {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--secondary);
+  border-color: var(--secondary);
 }
 .checkbox:checked::after,
 input[type='checkbox']:checked::after {
@@ -960,7 +945,7 @@ input[type='checkbox']:checked::after {
 }
 .checkbox:hover:not(:checked),
 input[type='checkbox']:hover:not(:checked) {
-  border-color: var(--primary);
+  border-color: var(--primary-text);
 }
 .check-row {
   display: inline-flex;
@@ -1054,13 +1039,7 @@ input[type='checkbox']:hover:not(:checked) {
   inset: 0;
   z-index: var(--z-overlay);
   background: var(--scrim);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   animation: lk-fade var(--dur-base) var(--ease-out);
-}
-.scrim.soft {
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
 }
 .modal {
   position: fixed;
@@ -1072,10 +1051,12 @@ input[type='checkbox']:hover:not(:checked) {
   max-height: calc(100dvh - 2 * max(10vh, var(--space-5)));
   display: flex;
   flex-direction: column;
-  background: var(--surface-elevated);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-floating);
+  background: var(--tex-paper), var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--shadow-floating),
+    inset 0 0 0 1px var(--highlight);
   animation: lk-pop var(--dur-slow) var(--ease-out);
   overflow: hidden;
 }
@@ -1127,7 +1108,7 @@ input[type='checkbox']:hover:not(:checked) {
   width: min(560px, 100vw);
   display: flex;
   flex-direction: column;
-  background: var(--surface);
+  background: var(--tex-paper), var(--surface);
   box-shadow: var(--shadow-floating);
 }
 .side-sheet.right {
@@ -1162,9 +1143,7 @@ input[type='checkbox']:hover:not(:checked) {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background: var(--surface);
 }
 
 .pop-wrap {
@@ -1181,11 +1160,9 @@ input[type='checkbox']:hover:not(:checked) {
   max-height: min(420px, 70vh);
   overflow: auto;
   padding: var(--space-2);
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-floating);
   transform-origin: top left;
   animation: lk-pop var(--dur-base) var(--ease-out);
@@ -1210,7 +1187,6 @@ input[type='checkbox']:hover:not(:checked) {
   font-size: var(--fs-small);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out);
 }
 .pop-item:hover,
 .menu-item:hover,
