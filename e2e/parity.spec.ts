@@ -66,16 +66,16 @@ test('Shell S1-S8, S10, S11', async () => {
   // S5: Dark / Light / System
   await go(page, 'Settings');
   await page.getByRole('button', { name: 'Light', exact: true }).click();
-  expect(await theme(page)).toBe('light');
+  await expect.poll(() => theme(page)).toBe('light');
   await page.getByRole('button', { name: 'Dark', exact: true }).click();
-  expect(await theme(page)).toBe('dark');
+  await expect.poll(() => theme(page)).toBe('dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.getByRole('button', { name: 'System', exact: true }).click();
-  expect(await theme(page)).toBe('light');
+  await expect.poll(() => theme(page)).toBe('light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => theme(page)).toBe('dark');
   await nav(page).getByRole('button', { name: /theme/ }).click(); // sidebar toggle flips it
-  expect(await theme(page)).toBe('light');
+  await expect.poll(() => theme(page)).toBe('light');
 
   // S6: skip link moves focus to the main region
   await go(page, 'Library');
@@ -224,9 +224,18 @@ test('Library L1-L12', async () => {
   // L4: sort by header, by the select, and flip the order
   await page.locator('.th-sort', { hasText: 'Score' }).first().click();
   await expect(page.locator('.th-sort.is-sorted', { hasText: 'Score' })).toBeVisible();
-  const firstBefore = await rows.first().locator('.cell-title button').textContent();
   await page.getByLabel('Sort by').selectOption({ label: 'Title' });
   await expect(page.locator('.th-sort.is-sorted', { hasText: 'Title' })).toBeVisible();
+  const firstTitle = () => rows.first().locator('.cell-title button').textContent();
+  let firstBefore = await firstTitle();
+  await expect // wait until the rows have settled on the new sort
+    .poll(async () => {
+      const now = await firstTitle();
+      const settled = now === firstBefore;
+      firstBefore = now;
+      return settled;
+    })
+    .toBe(true);
   const order = page.getByRole('button', { name: /^(Ascending|Descending)$/ });
   const was = await order.getAttribute('aria-label');
   await order.click();
