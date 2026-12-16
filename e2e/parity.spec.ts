@@ -74,6 +74,8 @@ test('Shell S1-S8, S10, S11', async () => {
   await expect.poll(() => theme(page)).toBe('light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => theme(page)).toBe('dark');
+  await page.getByRole('button', { name: 'Dark', exact: true }).click(); // an explicit choice, so the toggle's direction is certain
+  await expect.poll(() => theme(page)).toBe('dark');
   await nav(page).getByRole('button', { name: /theme/ }).click(); // sidebar toggle flips it
   await expect.poll(() => theme(page)).toBe('light');
 

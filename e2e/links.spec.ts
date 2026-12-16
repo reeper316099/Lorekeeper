@@ -44,7 +44,9 @@ test('links can be added, edited and removed from the detail drawer', async () =
     await expect
       .poll(async () => (await read()).some((l) => l.url === 'https://example.org/series/42'))
       .toBe(true);
-    expect((await read()).some((l) => l.channel === 'RecapRiver')).toBe(true);
+    await expect
+      .poll(async () => (await read()).some((l) => l.channel === 'RecapRiver'))
+      .toBe(true);
 
     await drawer.getByRole('button', { name: /^Remove link https:\/\/example\.org/ }).click();
     await expect
