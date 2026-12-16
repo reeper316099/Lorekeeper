@@ -2207,3 +2207,15 @@
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-heading);
 }
+
+/* Repeated rows (tag cleanup suggestions) must not all be wax: the seal is for one main action per
+   page, so a primary button inside a list row reads as a quiet brass button instead. */
+.sugg-row .btn.primary {
+  background: color-mix(in oklab, var(--primary) 14%, var(--surface-elevated));
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  color: var(--text);
+  box-shadow: none;
+}
+.sugg-row .btn.primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 24%, var(--surface-elevated));
+}

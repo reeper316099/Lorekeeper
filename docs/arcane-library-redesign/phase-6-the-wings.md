@@ -80,3 +80,12 @@ A3 (Ex Libris) is done, as a Settings card. A1, A2, A4, A5 and A8 are still open
 ## Next phase
 
 Phase 7: motion (only opacity and transform, with reduced-motion and an off switch), flavour in subtitles and empty states, README update.
+
+## Addendum: review of the screens I had not opened
+
+Opened the captures for the drawer (light and phone), Import / Export (dark), AniList (light), Categories (dark), Tags (light) and the light phone library, and ran a live test of custom accents.
+
+- **Fixed:** the Tags cleanup list showed ten wax "Merge" buttons in a column. The seal is meant for one main action per page, so a primary button inside a suggestion row is now a quiet brass button (CSS only, in `screens.css`).
+- **Custom accents, run in the real app** (white, black, yellow, dark navy in both themes): link ink came out as `#ffffff/#5c5c5c`, `#999999/#000000`, `#ffff66/#666600` and `#9d9db3/#050521` (dark/light). All readable in the captures I looked at (light yellow was viewed; the others were checked by number only). The temporary test was deleted afterwards.
+- **No other problems** seen in those screens. Not looked at: the dark phone menu, help dialog, command palette, quick add (captured, unopened).
+- **Observed, not caused by this redesign and not fixed:** changing the theme and then the accent within a moment can flip the theme back, because Settings re-syncs from the server's saved copy while a save is in flight. I saw it only in a scripted test that clicked with no pause. The behaviour code is frozen in this redesign, so I left it; say if you want it fixed separately.
