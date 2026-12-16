@@ -1,10 +1,11 @@
+// design-ok-file: user-selectable accent presets are data
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Scales, Settings } from '@lorekeeper/shared';
 import { api, get } from '../lib/api';
 import { useMeta, useScales, useSettings, useQueryClientInvalidate } from '../lib/queries';
 import { getBridge } from '../lib/bridge';
-import { useUI } from '../lib/store';
+import { DEFAULT_ACCENT, isLegacyDefaultAccent, useUI } from '../lib/store';
 import {
   Badge,
   Button,
@@ -21,7 +22,7 @@ import {
 } from './ui';
 
 const ACCENTS = [
-  '#ff6b3d',
+  '#d2a24c',
   '#e8486f',
   '#f5b544',
   '#3ecf8e',
@@ -62,7 +63,13 @@ export function useSyncSettings() {
   const { data } = useSettings();
   const set = useUI((s) => s.set);
   useEffect(() => {
-    if (data) set({ theme: data.theme, accent: data.accent, density: data.density });
+    // The server's built-in default accent is still the old ember; treat it as "never chosen".
+    if (data)
+      set({
+        theme: data.theme,
+        accent: isLegacyDefaultAccent(data.accent) ? DEFAULT_ACCENT : data.accent,
+        density: data.density,
+      });
   }, [data, set]);
 }
 

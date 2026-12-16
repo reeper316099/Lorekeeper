@@ -1,3 +1,4 @@
+// design-ok-file: default accent colour is data, not styling
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -113,11 +114,18 @@ interface UI {
 
 let toastId = 1;
 
+/** Brass: the Arcane Library default accent. */
+export const DEFAULT_ACCENT = '#d2a24c';
+/** The previous default (ember). Saved settings that still hold it are upgraded to brass. */
+const OLD_DEFAULT_ACCENT = '#ff6b3d';
+/** True for the ember the server's settings.json still defaults to (compared case-insensitively). */
+export const isLegacyDefaultAccent = (c: string) => c.toLowerCase() === OLD_DEFAULT_ACCENT;
+
 export const useUI = create<UI>()(
   persist(
     (set) => ({
       theme: 'system',
-      accent: '#ff6b3d',
+      accent: DEFAULT_ACCENT,
       density: 'comfortable',
       sidebarCollapsed: false,
       navOpen: false,
@@ -153,6 +161,13 @@ export const useUI = create<UI>()(
     }),
     {
       name: 'lorekeeper-ui',
+      version: 2,
+      // v1 -> v2: only the untouched old default accent moves to brass; a colour the user picked stays.
+      migrate: (persisted) => {
+        const s = (persisted ?? {}) as { accent?: string };
+        if (s.accent && isLegacyDefaultAccent(s.accent)) s.accent = DEFAULT_ACCENT;
+        return s as never;
+      },
       storage: safeStorage,
       partialize: (s) => ({
         theme: s.theme,

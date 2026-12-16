@@ -3,6 +3,7 @@
  * styles/components.css and read only from the tokens in styles/tokens.css.
  */
 export { Icon, ICONS, type IconName } from './Icon';
+export { Ornament, OrnamentSprite, ORNAMENT_RATIO, type OrnamentName } from './Ornaments';
 export {
   Button,
   IconButton,

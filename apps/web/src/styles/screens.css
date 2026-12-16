@@ -31,7 +31,7 @@
 .score-pill {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   color: var(--accent);
   font-weight: var(--fw-semibold);
 }
@@ -105,7 +105,7 @@
     transparent 1px 14px
   );
   pointer-events: none;
-  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  mask-image: radial-gradient(circle, var(--shade) 30%, transparent 70%);
 }
 .dash-hero-top {
   position: relative;
@@ -194,7 +194,7 @@
 .shelf-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1h);
   min-width: 0;
   flex: 1;
 }
@@ -231,7 +231,7 @@
   flex: none;
 }
 .card-grid.lists .list > li {
-  padding: 7px 0;
+  padding: 8px 0;
 }
 .welcome {
   display: grid;
@@ -468,7 +468,7 @@
 .cell-sub {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1h);
   min-width: 0;
   color: var(--text-muted);
   font-size: var(--fs-caption);
@@ -493,7 +493,7 @@
 .cat-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1h);
   max-width: 100%;
   font-size: var(--fs-small);
   color: var(--text-secondary);
@@ -515,7 +515,7 @@
 }
 .progress-cell .chip.behind {
   flex: none;
-  gap: 3px;
+  gap: 4px;
 }
 .pc-value {
   white-space: nowrap;
@@ -583,7 +583,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.45), transparent 38%);
+  background: linear-gradient(
+    0deg,
+    color-mix(in oklab, var(--shade) 45%, transparent),
+    transparent 38%
+  );
   pointer-events: none;
 }
 .tile .chk {
@@ -620,18 +624,18 @@
   height: 22px;
   padding: 0 8px;
   border-radius: var(--radius-full);
-  background: rgba(10, 12, 18, 0.72);
+  background: var(--scrim-on-art);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: #fff;
+  color: var(--on-art);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
 }
 .art-badge.fav {
-  color: #ffd27a;
+  color: var(--on-art-accent);
 }
 .art-badge.warn {
-  color: #ffd27a;
+  color: var(--on-art-accent);
 }
 .art-score {
   position: absolute;
@@ -640,17 +644,17 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  color: #fff;
+  gap: 4px;
+  color: var(--on-art);
   font-size: var(--fs-small);
   font-weight: var(--fw-bold);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 3px var(--scrim-on-art);
 }
 .tile .meta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--space-1h);
   padding: var(--space-3);
 }
 .tile .t {
@@ -742,7 +746,7 @@
     padding: var(--space-3);
   }
   .filter-row {
-    gap: 6px;
+    gap: var(--space-1h);
   }
   .filter-row > .seg {
     width: 100%;
@@ -961,9 +965,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1h);
   min-height: 40px;
-  padding: 6px;
+  padding: var(--space-1h);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -1107,7 +1111,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  padding: 6px 0 6px var(--space-5);
+  padding: var(--space-1h) 0 var(--space-1h) var(--space-5);
 }
 .timeline li::before {
   content: '';
@@ -1191,7 +1195,7 @@
   gap: var(--space-3);
 }
 .mgr-add > .seg {
-  margin-top: 26px;
+  margin-top: var(--space-5);
 }
 .mgr-add > .btn {
   margin-top: 24px;
@@ -1307,7 +1311,7 @@
   height: 26px;
   border-radius: var(--radius-full);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px var(--art-shine),
     0 0 0 1px var(--border);
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-spring);
@@ -1992,7 +1996,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--space-1h);
   flex: 1;
   min-width: 0;
 }

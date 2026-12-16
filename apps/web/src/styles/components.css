@@ -51,7 +51,7 @@
 .btn.sm {
   --btn-h: 30px;
   padding: 0 var(--space-3);
-  gap: 6px;
+  gap: var(--space-1h);
   font-size: var(--fs-caption);
 }
 .btn.lg {
@@ -71,7 +71,7 @@
   color: var(--on-primary);
   box-shadow:
     var(--glow-primary),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    inset 0 1px 0 var(--highlight);
 }
 .btn.primary:hover:not(:disabled) {
   background: var(--gradient-primary);
@@ -112,9 +112,9 @@
   border-color: color-mix(in oklab, var(--danger) 50%, transparent);
 }
 .btn.danger.solid {
-  background: var(--danger);
+  background: var(--wax);
   border-color: transparent;
-  color: #ffffff;
+  color: var(--on-wax);
 }
 .btn[aria-pressed='true'],
 .btn.is-active {
@@ -143,7 +143,7 @@
   place-items: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: var(--radius-full);
   background: var(--primary);
   color: var(--on-primary);
@@ -159,7 +159,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 4px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -168,11 +168,11 @@
 .seg button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1h);
   height: 28px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   background: none;
   color: var(--text-muted);
   font-size: var(--fs-small);
@@ -228,7 +228,7 @@
   color: var(--text);
 }
 .tab-count {
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: var(--radius-full);
   background: var(--surface-hover);
   color: var(--text-secondary);
@@ -253,7 +253,7 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1h);
   height: 22px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-full);
@@ -414,7 +414,7 @@
   letter-spacing: 0.02em;
   box-shadow:
     var(--shadow-subtle),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    inset 0 0 0 1px var(--highlight);
 }
 .cover.fill {
   width: 100%;
@@ -431,7 +431,7 @@
 }
 .cover-initials {
   position: relative;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 2px color-mix(in oklab, var(--shade) 18%, transparent);
 }
 .avatar {
   display: inline-grid;
@@ -640,7 +640,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1h);
   min-width: 0;
 }
 .field-label,
@@ -813,7 +813,7 @@
 .search-input input {
   width: 100%;
   height: 40px;
-  padding: 0 44px 0 40px;
+  padding: 0 calc(var(--space-6) + var(--space-3)) 0 calc(var(--space-6) + var(--space-2));
   border-radius: var(--radius-full);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -929,7 +929,7 @@ input[type='checkbox'] {
   width: 16px;
   height: 16px;
   margin: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   border: 1.5px solid var(--border-strong);
   background: var(--surface-elevated);
   cursor: pointer;
@@ -1202,7 +1202,7 @@ input[type='checkbox']:hover:not(:checked) {
   gap: var(--space-2);
   width: 100%;
   min-height: 34px;
-  padding: 6px var(--space-2);
+  padding: var(--space-1h) var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
@@ -1260,7 +1260,7 @@ input[type='checkbox']:hover:not(:checked) {
   left: 50%;
   bottom: calc(100% + 8px);
   z-index: var(--z-toast);
-  padding: 5px var(--space-2);
+  padding: 4px var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--text);
   color: var(--bg);
@@ -1609,7 +1609,7 @@ input[type='checkbox']:hover:not(:checked) {
 .vbar-fill {
   width: 100%;
   max-width: 36px;
-  border-radius: var(--radius-sm) var(--radius-sm) 3px 3px;
+  border-radius: var(--radius-sm) var(--radius-sm) 4px 4px;
   background: var(--surface-hover);
   transform-origin: bottom;
   animation: vbar-grow var(--dur-slow) var(--ease-out) backwards;
@@ -1660,18 +1660,18 @@ button.hbar:disabled {
 }
 .heatmap {
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 .heatmap-col {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   align-content: start;
 }
 .heatmap-cell {
   width: 100%;
   aspect-ratio: 1;
   max-width: 16px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--surface-hover);
 }
 .heatmap-foot {
@@ -1687,7 +1687,7 @@ button.hbar:disabled {
 .heatmap-scale {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 .heatmap-scale i {
   width: 10px;

@@ -108,7 +108,7 @@
   top: 8px;
   bottom: 8px;
   width: 3px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 4px 4px 0;
   background: var(--gradient-primary);
 }
 .nav-item.sub {
@@ -131,7 +131,7 @@
 }
 .nav-count {
   margin-left: auto;
-  padding: 0 6px;
+  padding: 0 var(--space-1h);
   border-radius: var(--radius-full);
   font-size: var(--fs-caption);
   color: var(--text-muted);

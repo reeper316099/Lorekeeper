@@ -11,7 +11,7 @@ import { Palette } from './components/Palette';
 import { SettingsPage, useSyncSettings } from './components/Settings';
 import { QuickAdd } from './components/QuickAdd';
 import { HelpModal, Sidebar, TopBar } from './components/Shell';
-import { Toasts } from './components/ui';
+import { OrnamentSprite, Toasts } from './components/ui';
 import { isTyping } from './lib/helpers';
 import { getBridge } from './lib/bridge';
 import { useServerEvents } from './lib/queries';
@@ -39,7 +39,7 @@ function useTheme() {
     document.documentElement.style.setProperty('--brand', accent);
     document.documentElement.style.setProperty(
       '--on-primary',
-      readableTextColor(accent) === '#000000' ? '#1a0b05' : '#ffffff',
+      readableTextColor(accent) === '#000000' ? '#1a1008' : '#ffffff', // design-ok: text colour computed for a user-chosen accent
     );
   }, [accent]);
 }
@@ -96,6 +96,7 @@ export function App() {
 
   return (
     <div className={`app ${sidebarCollapsed ? 'collapsed' : ''}`}>
+      <OrnamentSprite />
       <a
         className="skip-link"
         href="#main"

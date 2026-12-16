@@ -121,6 +121,42 @@ describe.each(Object.entries(themes))('%s theme tokens meet WCAG AA', (_name, va
     expect(c(`var(--${k})`, 'var(--surface)')).toBeGreaterThanOrEqual(UI);
   });
 
+  it('wax seals and the brass accent are readable (the Arcane Library materials)', () => {
+    expect(c('var(--on-wax)', 'var(--wax)')).toBeGreaterThanOrEqual(TEXT);
+    expect(c('var(--brass)', 'var(--bg)')).toBeGreaterThanOrEqual(UI);
+    expect(c('var(--brass)', 'var(--surface)')).toBeGreaterThanOrEqual(UI);
+    expect(c('var(--danger)', 'var(--surface)')).toBeGreaterThanOrEqual(UI);
+  });
+
+  it('text on the leather rail and wood bar holds up', () => {
+    expect(c('var(--leather-text)', 'var(--leather)')).toBeGreaterThanOrEqual(TEXT);
+    expect(c('var(--leather-muted)', 'var(--leather)')).toBeGreaterThanOrEqual(TEXT);
+    expect(c('var(--leather-accent)', 'var(--leather)')).toBeGreaterThanOrEqual(TEXT);
+    expect(c('var(--text)', 'var(--wood)')).toBeGreaterThanOrEqual(TEXT);
+    expect(c('var(--text-muted)', 'var(--wood)')).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  // Paper grain is a few percent of alpha. Mix each surface 6% toward the text colour (a bit more
+  // than the grain actually draws) and require the same ratios: this is the "text over texture" gate.
+  it.each([
+    ['--text', '--surface'],
+    ['--text', '--surface-elevated'],
+    ['--text', '--surface-hover'],
+    ['--text-secondary', '--surface'],
+    ['--text-muted', '--surface'],
+    ['--text-muted', '--surface-elevated'],
+    ['--primary-text', '--surface'],
+    ['--leather-text', '--leather'],
+    ['--leather-muted', '--leather'],
+    ['--leather-accent', '--leather'],
+    ['--text', '--wood'],
+  ])('%s on %s still passes under grain (6%% worst case)', (fg, bg) => {
+    const f = resolve(vars, `var(${fg})`);
+    const b = resolve(vars, `var(${bg})`);
+    const worst = [0, 1, 2].map((i) => b[i]! + (f[i]! - b[i]!) * 0.06) as RGB;
+    expect(contrast(f, worst)).toBeGreaterThanOrEqual(TEXT);
+  });
+
   it('secondary and accent hold up as text and as marks', () => {
     expect(c('var(--secondary-ink)', tint(vars, '--secondary'))).toBeGreaterThanOrEqual(TEXT);
     expect(c('var(--secondary)', 'var(--surface)')).toBeGreaterThanOrEqual(UI);

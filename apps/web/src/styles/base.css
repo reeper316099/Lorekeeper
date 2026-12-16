@@ -1,6 +1,7 @@
 /*
- * Base layer: element defaults, the type scale as utility classes, focus, and the shared
- * motion vocabulary (keyframes + entrance helpers). Values come only from tokens.css.
+ * Base layer: element defaults, the type scale as utility classes, focus, scrollbars, the
+ * material and effect layer (vignette, textures, ornaments, Plain reading) and the shared
+ * motion vocabulary. Values come only from tokens.css.
  */
 
 *,
@@ -26,7 +27,9 @@ body {
   font-weight: var(--fw-regular);
   line-height: var(--lh-body);
   letter-spacing: var(--ls-body);
-  font-feature-settings: 'cv11', 'ss01';
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition:
@@ -63,7 +66,7 @@ h3,
   font-size: var(--fs-h3);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-heading);
 }
 h4,
 .t-h4 {
@@ -94,6 +97,9 @@ h4,
   text-transform: uppercase;
   color: var(--text-muted);
 }
+.t-italic {
+  font-style: italic;
+}
 .t-mono,
 code,
 kbd {
@@ -101,7 +107,7 @@ kbd {
   font-size: var(--fs-mono);
 }
 .t-num {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 p {
   margin: 0;
@@ -178,10 +184,96 @@ kbd {
   line-height: 1;
 }
 
-/* ---------- scrollbars ---------- */
+/* ---------- scrollbars: thin, brass on leather. The standard properties win where supported;
+   the ::-webkit rules cover older WebKit (Safari/WKWebView before scrollbar-color). ---------- */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--brass-deep) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--brass-deep);
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brass);
+  background-clip: padding-box;
+}
+
+/* ---------- materials and effects (all decorative, all removable) ----------
+   .tex-paper / .tex-leather / .tex-wood lay a very faint grain over a solid colour. Text always
+   sits on the solid colour (the grain is a few percent of alpha: tokens.test.ts checks text
+   against the worst case), never on art. An unsupported or disabled texture is just "none". */
+.tex-paper {
+  background-color: var(--surface);
+  background-image: var(--tex-paper);
+}
+.tex-leather {
+  background-color: var(--leather);
+  background-image: var(--tex-leather);
+}
+.tex-wood {
+  background-color: var(--wood);
+  background-image: var(--tex-wood);
+}
+
+/* The room's vignette: one static radial gradient behind everything, never animated. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    transparent 52%,
+    color-mix(in oklab, var(--shade) calc(var(--vignette) * 100%), transparent) 100%
+  );
+}
+
+/* Ornaments: original SVG from components/ui/Ornaments.tsx. Decorative, so never announced. */
+.ornament {
+  display: block;
+  flex: none;
+  color: var(--brass-deep);
+  opacity: var(--ornament-opacity);
+}
+
+/* ---------- Plain reading: no textures, vignette, lamp glow or ornament ----------
+   Switched by html[data-plain] (a setting, once approved), by the OS "more contrast" preference
+   and by forced colours. Colours and layout are unchanged: it is the same UI on flat panels. */
+:root[data-plain],
+:root[data-plain][data-theme] {
+  --tex-paper: none;
+  --tex-leather: none;
+  --tex-wood: none;
+  --vignette: 0;
+  --lamp-a: 0;
+  --lamp-glow: transparent;
+  --ornament-opacity: 0;
+}
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme] {
+    --tex-paper: none;
+    --tex-leather: none;
+    --tex-wood: none;
+    --vignette: 0;
+    --lamp-a: 0;
+    --lamp-glow: transparent;
+    --ornament-opacity: 0;
+  }
+}
+:root[data-plain] .ornament {
+  display: none;
 }
 
 /* ---------- motion vocabulary ---------- */
@@ -265,6 +357,10 @@ kbd {
 }
 
 @media (forced-colors: active) {
+  body::before,
+  .ornament {
+    display: none;
+  }
   :focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
