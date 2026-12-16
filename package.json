@@ -26,6 +26,8 @@
     "build:desktop": "sh go/build-desktop.sh",
     "build:e2e": "npm run build -w @lorekeeper/web && go build -C go -o ../release-go/lorekeeper-server ./cmd/server",
     "e2e": "npm run build:e2e && playwright test",
+    "capture": "npm run build:e2e && CAPTURE=1 playwright test e2e/capture-all.spec.ts",
+    "perf": "npm run build:e2e && PERF=1 playwright test e2e/perf.spec.ts",
     "screenshots": "npm run build:e2e && SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts",
     "go:test": "go test -C go ./...",
     "verify": "npm run lint && npm run typecheck && npm test && npm run go:test && npm run e2e"

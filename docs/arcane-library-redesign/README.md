@@ -4,7 +4,8 @@ A complete re-skin and restructure of Lorekeeper's UI as an old arcane library, 
 
 | Phase | Report                                              | Status                 |
 | ----- | --------------------------------------------------- | ---------------------- |
-| 0     | [Audit, mood study, metaphor map](phase-0-audit.md) | Done, waiting for "go" |
+| 0     | [Audit, mood study, metaphor map](phase-0-audit.md) | Done                   |
+| 1     | [Safety net](phase-1-safety-net.md)                 | Done, waiting for "go" |
 
 Reference documents:
 
