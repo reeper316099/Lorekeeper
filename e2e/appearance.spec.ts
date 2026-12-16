@@ -74,3 +74,17 @@ test('Plain reading and Ambient light switch the decorative layer on and off', a
   await expect(root).toHaveAttribute('data-plain', '');
   await expect(root).not.toHaveAttribute('data-ambient', '');
 });
+
+test('the OS reduce-motion preference hides the ambient flicker even while the switch is on', async () => {
+  const { page } = await launch(s);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-ambient', '');
+  // the animation is declared but its layer is not displayed, so nothing runs
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body, '::after').display))
+    .toBe('none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body, '::after').display))
+    .not.toBe('none');
+});
