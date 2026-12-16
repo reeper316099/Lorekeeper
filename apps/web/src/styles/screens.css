@@ -83,29 +83,36 @@
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-6);
-  border-radius: var(--radius-xl);
-  background: var(--gradient-hero), var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--tex-paper), var(--gradient-hero), var(--surface);
+  border: 2px solid var(--brass-deep);
+  box-shadow: var(--shadow-raised);
   overflow: hidden;
   animation: lk-rise var(--dur-slow) var(--ease-out) backwards;
 }
-.dash-hero::after {
-  /* faint ruled "page" texture in the corner: the archive motif */
+/* the inner rule of a framed plate */
+.dash-hero::before {
   content: '';
   position: absolute;
-  right: -40px;
-  top: -40px;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle,
-    color-mix(in oklab, var(--primary) 10%, transparent) 0 1px,
-    transparent 1px 14px
-  );
+  inset: var(--space-2);
+  border: 1px solid color-mix(in oklab, var(--brass-deep) 55%, transparent);
+  border-radius: var(--radius-sm);
   pointer-events: none;
-  mask-image: radial-gradient(circle, var(--shade) 30%, transparent 70%);
+}
+/* the astrolabe: one large, faint watermark; decoration only, gone in Plain reading */
+.dash-astrolabe {
+  position: absolute;
+  right: calc(-1 * var(--space-6));
+  top: calc(-1 * var(--space-6));
+  color: var(--secondary);
+  opacity: calc(var(--ornament-opacity) * 0.16);
+  pointer-events: none;
+}
+.dash-divider {
+  align-self: center;
+  width: min(320px, 70%);
+  height: 14px;
+  margin-block: calc(-1 * var(--space-2));
 }
 .dash-hero-top {
   position: relative;
@@ -148,9 +155,7 @@
   animation-delay: calc(3 * var(--stagger));
 }
 .dash-hero .stat {
-  background: color-mix(in oklab, var(--surface-elevated) 78%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--tex-paper), var(--surface-elevated);
 }
 .stat .progress {
   margin-top: var(--space-2);

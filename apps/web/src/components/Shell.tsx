@@ -52,8 +52,10 @@ export function Sidebar() {
       {navOpen && <div className="scrim nav-scrim" onClick={() => set({ navOpen: false })} />}
       <nav ref={navRef} className={`sidebar ${navOpen ? 'open' : ''}`} aria-label="Main">
         <div className="brand">
-          <span className="brand-mark">
-            <Icon name="book" size={18} />
+          <span className="brand-mark" aria-hidden="true">
+            <svg className="brand-sigil" focusable="false">
+              <use href="#orn-sigil" />
+            </svg>
           </span>
           <span className="brand-name">{APP_NAME}</span>
           <IconButton

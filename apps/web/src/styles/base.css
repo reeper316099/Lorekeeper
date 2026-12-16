@@ -232,11 +232,17 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 38%,
-    transparent 52%,
-    color-mix(in oklab, var(--shade) calc(var(--vignette) * 100%), transparent) 100%
-  );
+  background:
+    radial-gradient(
+      ellipse 70% 45% at 50% 0%,
+      color-mix(in oklab, var(--lamp) calc(var(--lamp-a) * 100%), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at 50% 38%,
+      transparent 52%,
+      color-mix(in oklab, var(--shade) calc(var(--vignette) * 100%), transparent) 100%
+    );
 }
 
 /* Ornaments: original SVG from components/ui/Ornaments.tsx. Decorative, so never announced. */
@@ -245,6 +251,13 @@ body::before {
   flex: none;
   color: var(--brass-deep);
   opacity: var(--ornament-opacity);
+}
+
+/* Focus on the leather rail: the page-coloured gap ring is invisible on leather, so use leather + gold. */
+.sidebar :focus-visible {
+  box-shadow:
+    0 0 0 2px var(--leather),
+    0 0 0 4px var(--leather-accent);
 }
 
 /* ---------- Plain reading: no textures, vignette, lamp glow or ornament ----------
