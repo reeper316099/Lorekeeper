@@ -242,6 +242,43 @@ body::before {
     );
 }
 
+/* Ambient light: a warm pool in the top corner that breathes very slowly. Opacity only, behind all
+   content. Switched on by html[data-ambient] (Settings > Ambient light); never under Plain reading,
+   the OS "reduce motion" setting or high contrast. Without it the lamp glow in body::before is static. */
+@keyframes lk-flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  23% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.82;
+  }
+  67% {
+    opacity: 0.97;
+  }
+}
+:root[data-ambient] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 38% 30% at 14% 6%,
+    color-mix(in oklab, var(--lamp) calc(var(--lamp-a) * 70%), transparent),
+    transparent 70%
+  );
+  animation: lk-flicker 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root[data-ambient] body::after {
+    display: none;
+  }
+}
+
 /* Ornaments: original SVG from components/ui/Ornaments.tsx. Decorative, so never announced. */
 .ornament {
   display: block;

@@ -50,3 +50,11 @@ describe('accent default', () => {
     expect(isLegacyDefaultAccent('#4f8cff')).toBe(false);
   });
 });
+
+describe('decorative layer switches', () => {
+  it('defaults to ambient light on and Plain reading off', async () => {
+    const { useUI } = await import('./store');
+    expect(useUI.getState().plain).toBe(false);
+    expect(useUI.getState().ambient).toBe(true);
+  });
+});

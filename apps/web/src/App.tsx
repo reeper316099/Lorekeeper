@@ -19,7 +19,13 @@ import { useServerEvents } from './lib/queries';
 import { useUI } from './lib/store';
 
 function useTheme() {
-  const { theme, accent } = useUI();
+  const { theme, accent, plain, ambient } = useUI();
+  useEffect(() => {
+    // switches for the decorative layer (see base.css): both are plain attributes on <html>
+    const root = document.documentElement;
+    root.toggleAttribute('data-plain', plain);
+    root.toggleAttribute('data-ambient', ambient && !plain);
+  }, [plain, ambient]);
   useEffect(() => {
     const apply = () => {
       const dark =

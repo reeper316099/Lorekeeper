@@ -2194,3 +2194,7 @@
 .sugg-row .btn.primary:hover:not(:disabled) {
   background: color-mix(in oklab, var(--primary) 24%, var(--surface-elevated));
 }
+
+.setting > .toggle-row {
+  flex: 1;
+}

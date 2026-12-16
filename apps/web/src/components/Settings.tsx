@@ -18,6 +18,7 @@ import {
   PageHeader,
   Segmented,
   Select,
+  Toggle,
   Skeleton,
   type IconName,
 } from './ui';
@@ -160,7 +161,7 @@ const SECTIONS: { id: string; label: string; icon: IconName }[] = [
 ];
 
 export function SettingsPage() {
-  const { theme, accent, density, set } = useUI();
+  const { theme, accent, density, plain, ambient, set } = useUI();
   const save = useSaveSettings();
   const settings = useSettings().data;
   const scales = useScales().data;
@@ -306,6 +307,23 @@ export function SettingsPage() {
                       { value: 'comfortable', label: 'Comfortable' },
                       { value: 'compact', label: 'Compact' },
                     ]}
+                  />
+                </div>
+                <div className="setting">
+                  <Toggle
+                    checked={plain}
+                    onChange={(v) => set({ plain: v })}
+                    label="Plain reading"
+                    description="Flat panels: no textures, vignette, ornaments, glow or motion. Same colours and layout."
+                  />
+                </div>
+                <div className="setting">
+                  <Toggle
+                    checked={ambient && !plain}
+                    disabled={plain}
+                    onChange={(v) => set({ ambient: v })}
+                    label="Ambient light"
+                    description="A slow candle flicker in the background. Off in Plain reading and when your system asks for reduced motion."
                   />
                 </div>
                 <div className="setting">
