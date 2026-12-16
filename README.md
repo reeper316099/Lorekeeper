@@ -35,7 +35,7 @@ _Screenshots use generated sample data only._
 - **An old library at night.** The interface is styled as an arcane library: a leather rail, a wooden top bar,
   vellum pages, brass trim and wax seals, set in Cinzel and EB Garamond (bundled, no network). Dark (candlelit) and light
   (daylit) themes; the accent setting picks a metal or an ink. Textures and ornaments are decoration only and switch
-  off for high-contrast mode. See [docs/arcane-library-redesign](docs/arcane-library-redesign/README.md).
+  off for high-contrast mode. See [docs/DESIGN.md](docs/DESIGN.md).
 - **Accessible**: WCAG 2 AA checked automatically in both themes on every screen, visible focus, focus-trapped dialogs,
   reduced-motion respected.
 
@@ -82,7 +82,7 @@ and it reloads it; a broken edit is reported and ignored rather than loaded. See
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Data format](docs/DATA_FORMAT.md) · [AniList](docs/ANILIST.md) ·
-[Building & distributing](docs/DISTRIBUTION.md) · [Design notes](docs/arcane-library-redesign/README.md) · [Contributing](CONTRIBUTING.md)
+[Building & distributing](docs/DISTRIBUTION.md) · [Design](docs/DESIGN.md) · [Redesign notes](docs/arcane-library-redesign/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## Privacy
 
