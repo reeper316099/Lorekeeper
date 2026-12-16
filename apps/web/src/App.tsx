@@ -11,14 +11,21 @@ import { Palette } from './components/Palette';
 import { SettingsPage, useSyncSettings } from './components/Settings';
 import { QuickAdd } from './components/QuickAdd';
 import { HelpModal, Sidebar, TopBar } from './components/Shell';
-import { Toasts } from './components/ui';
+import { OrnamentSprite, Toasts } from './components/ui';
+import { accentInks } from './lib/accent';
 import { isTyping } from './lib/helpers';
 import { getBridge } from './lib/bridge';
 import { useServerEvents } from './lib/queries';
 import { useUI } from './lib/store';
 
 function useTheme() {
-  const { theme, accent } = useUI();
+  const { theme, accent, plain, ambient } = useUI();
+  useEffect(() => {
+    // switches for the decorative layer (see base.css): both are plain attributes on <html>
+    const root = document.documentElement;
+    root.toggleAttribute('data-plain', plain);
+    root.toggleAttribute('data-ambient', ambient && !plain);
+  }, [plain, ambient]);
   useEffect(() => {
     const apply = () => {
       const dark =
@@ -37,9 +44,13 @@ function useTheme() {
   useEffect(() => {
     // The accent setting is the brand colour; tokens.css derives --primary, gradients and glows.
     document.documentElement.style.setProperty('--brand', accent);
+    // ink for links and labels is clamped to stay readable whatever accent was chosen
+    const ink = accentInks(accent);
+    document.documentElement.style.setProperty('--ink-dark', ink.dark);
+    document.documentElement.style.setProperty('--ink-light', ink.light);
     document.documentElement.style.setProperty(
       '--on-primary',
-      readableTextColor(accent) === '#000000' ? '#1a0b05' : '#ffffff',
+      readableTextColor(accent) === '#000000' ? '#1a1008' : '#ffffff', // design-ok: text colour computed for a user-chosen accent
     );
   }, [accent]);
 }
@@ -96,6 +107,7 @@ export function App() {
 
   return (
     <div className={`app ${sidebarCollapsed ? 'collapsed' : ''}`}>
+      <OrnamentSprite />
       <a
         className="skip-link"
         href="#main"

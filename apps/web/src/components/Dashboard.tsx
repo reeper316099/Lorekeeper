@@ -16,6 +16,7 @@ import {
   GENERIC_STATUS,
   Icon,
   Loading,
+  Ornament,
   ProgressBar,
   Segmented,
   Skeleton,
@@ -250,6 +251,7 @@ export function Dashboard() {
     <div className="page-pad">
       <div className="dash">
         <section className="dash-hero" aria-labelledby="dash-title">
+          <Ornament name="astrolabe" size={320} className="dash-astrolabe" />
           <div className="dash-hero-top">
             <div className="dash-hero-text">
               <p className="t-caption page-eyebrow">{greeting()}</p>
@@ -327,11 +329,12 @@ export function Dashboard() {
             />
           </div>
         </section>
+        <Ornament name="divider" size={14} className="dash-divider" />
 
         <Card
           title="Continue"
           icon="flame"
-          description="Pick up where you left off"
+          description="Volumes open on your desk. Pick up where you left off."
           className="continue"
           action={
             <Button
@@ -354,7 +357,7 @@ export function Dashboard() {
             </div>
           ) : (
             <Empty compact icon="flame" title="Nothing in progress">
-              Start something from your backlog.
+              Open something from your backlog and it will wait here for you.
             </Empty>
           )}
         </Card>

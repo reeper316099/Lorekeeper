@@ -778,7 +778,7 @@ export function AniListPage() {
       <div className="screen">
         <PageHeader
           title="AniList"
-          description="Link titles to AniList for covers, descriptions and suggested tags, or import a public list."
+          description="The far archive: link titles to AniList for covers, descriptions and suggested tags, or import a public list."
         >
           <Tabs
             label="AniList sections"

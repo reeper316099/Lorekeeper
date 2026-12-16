@@ -1,5 +1,5 @@
 /*
- * App shell: sidebar, glass top bar, page container, skip link and route transitions.
+ * App shell: leather rail, wooden top bar, page container, skip link and route transitions.
  * Breakpoints: ≥ 900px persistent sidebar (collapsible); < 900px slide-over menu; < 600px phone.
  */
 
@@ -9,7 +9,6 @@
   grid-template-rows: minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
-  transition: grid-template-columns var(--dur-slow) var(--ease-out);
 }
 .app.collapsed {
   grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr);
@@ -22,8 +21,19 @@
   gap: var(--space-5);
   min-height: 0;
   padding: var(--space-4) var(--space-3);
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  color: var(--leather-text);
+  /* leather with a line of stitching down the inner edge; the stitching is a background layer,
+     so with textures off it is the only thing left and still reads as a plain divider */
+  background:
+    linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--leather-accent) 45%, transparent) 55%,
+        transparent 0
+      )
+      right 5px top / 1px 8px repeat-y,
+    var(--tex-leather),
+    var(--leather);
+  border-right: 2px solid var(--brass-deep);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -40,16 +50,23 @@
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--gradient-primary);
   color: var(--on-primary);
-  box-shadow: var(--glow-soft);
+  box-shadow:
+    var(--shadow-subtle),
+    inset 0 0 0 2px color-mix(in oklab, var(--shade) 25%, transparent);
+}
+.brand-sigil {
+  width: 24px;
+  height: 24px;
 }
 .brand-name {
   font-family: var(--font-display);
   font-size: var(--fs-h3);
   font-weight: var(--fw-bold);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--ls-heading);
+  color: var(--leather-text);
   white-space: nowrap;
 }
 .nav-close {
@@ -72,34 +89,30 @@
   border: 0;
   border-radius: var(--radius-md);
   background: none;
-  color: var(--text-secondary);
-  font-size: var(--fs-small);
+  color: var(--leather-muted);
+  font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   text-align: left;
   white-space: nowrap;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
 }
 .nav-item .icon {
   flex: none;
-  color: var(--text-muted);
-  transition: color var(--dur-fast) var(--ease-out);
+  color: var(--leather-muted);
 }
 .nav-item:hover {
-  background: var(--surface-hover);
-  color: var(--text);
+  background: color-mix(in oklab, var(--leather-text) 10%, transparent);
+  color: var(--leather-text);
 }
 .nav-item:hover .icon {
-  color: var(--text-secondary);
+  color: var(--leather-text);
 }
 .nav-item[aria-current='page'] {
-  background: color-mix(in oklab, var(--primary) 13%, var(--surface));
-  color: var(--text);
+  background: color-mix(in oklab, var(--leather-accent) 18%, transparent);
+  color: var(--leather-text);
   font-weight: var(--fw-semibold);
 }
 .nav-item[aria-current='page'] .icon {
-  color: var(--primary-text);
+  color: var(--leather-accent);
 }
 .nav-item[aria-current='page']::before {
   content: '';
@@ -108,15 +121,15 @@
   top: 8px;
   bottom: 8px;
   width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--gradient-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--leather-accent);
 }
 .nav-item.sub {
   min-height: 32px;
 }
 .nav-item.sub[aria-current='true'] {
-  background: var(--surface-hover);
-  color: var(--text);
+  background: color-mix(in oklab, var(--leather-text) 12%, transparent);
+  color: var(--leather-text);
 }
 .nav-label {
   display: flex;
@@ -127,23 +140,23 @@
   font-weight: var(--fw-semibold);
   letter-spacing: var(--ls-caption);
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--leather-muted);
 }
 .nav-count {
   margin-left: auto;
-  padding: 0 6px;
+  padding: 0 var(--space-1h);
   border-radius: var(--radius-full);
   font-size: var(--fs-caption);
-  color: var(--text-muted);
+  color: var(--leather-muted);
   font-variant-numeric: tabular-nums;
 }
 .nav-empty {
   padding: var(--space-1) var(--space-3);
   font-size: var(--fs-caption);
-  color: var(--text-muted);
+  color: var(--leather-muted);
 }
 .nav-sub {
-  color: var(--text-muted);
+  color: var(--leather-muted);
   font-weight: var(--fw-regular);
 }
 .cat-list {
@@ -159,13 +172,13 @@
   padding: var(--space-1) 0;
   border: 0;
   background: none;
-  color: var(--text-muted);
+  color: var(--leather-muted);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   text-align: left;
 }
 .nav-more:hover {
-  color: var(--text);
+  color: var(--leather-text);
 }
 .side-foot {
   display: flex;
@@ -173,7 +186,7 @@
   gap: 2px;
   margin-top: auto;
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid color-mix(in oklab, var(--leather-accent) 30%, transparent);
 }
 
 /* collapsed rail */
@@ -218,10 +231,9 @@
   gap: var(--space-3);
   min-height: var(--topbar-h);
   padding: var(--space-2) var(--space-6);
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  border-bottom: 1px solid var(--border);
+  background: var(--tex-wood), var(--wood);
+  border-bottom: 2px solid var(--brass-deep);
+  box-shadow: var(--shadow-subtle);
 }
 .menu-btn {
   display: none;
@@ -293,7 +305,6 @@
   color: var(--on-primary);
   font-weight: var(--fw-semibold);
   text-decoration: none;
-  transition: top var(--dur-base) var(--ease-out);
 }
 .skip-link:focus {
   top: var(--space-3);
@@ -399,9 +410,11 @@
   .topbar-actions .icon-only {
     display: none;
   }
+  /* on a phone the primary action is a round wax seal */
   .add-btn {
     width: var(--btn-h);
     padding: 0;
+    border-radius: var(--radius-full);
   }
   .add-label {
     position: absolute;

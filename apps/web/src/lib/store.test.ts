@@ -40,3 +40,21 @@ describe('filtersToParams', () => {
     ).toBe(4);
   });
 });
+
+describe('accent default', () => {
+  it('treats the legacy ember default as unset, but keeps other colours', async () => {
+    const { DEFAULT_ACCENT, isLegacyDefaultAccent } = await import('./store');
+    expect(DEFAULT_ACCENT).toBe('#d2a24c');
+    expect(isLegacyDefaultAccent('#FF6B3D')).toBe(true);
+    expect(isLegacyDefaultAccent('#ff6b3d')).toBe(true);
+    expect(isLegacyDefaultAccent('#4f8cff')).toBe(false);
+  });
+});
+
+describe('decorative layer switches', () => {
+  it('defaults to ambient light on and Plain reading off', async () => {
+    const { useUI } = await import('./store');
+    expect(useUI.getState().plain).toBe(false);
+    expect(useUI.getState().ambient).toBe(true);
+  });
+});

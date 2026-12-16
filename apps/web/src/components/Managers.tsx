@@ -1,3 +1,4 @@
+// design-ok-file: fallback value for a native colour input, which needs a hex
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
@@ -302,7 +303,7 @@ export function TagsPage() {
       <div className="screen">
         <PageHeader
           title="Tags"
-          description={`${tags.length} tag${tags.length === 1 ? '' : 's'} across your library. Rename, recolour, merge or hide them.`}
+          description={`Your subject index: ${tags.length} tag${tags.length === 1 ? '' : 's'} across your library. Rename, recolour, merge or hide them.`}
         />
         {(sugg.data?.length ?? 0) > 0 && (
           <Card

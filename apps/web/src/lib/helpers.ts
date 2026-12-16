@@ -1,3 +1,4 @@
+// design-ok-file: fallback category colour when none is stored
 import { useMemo } from 'react';
 import { behindBy, type Entry, type Status } from '@lorekeeper/shared';
 import { useCategories, useScales, useSettings } from './queries';

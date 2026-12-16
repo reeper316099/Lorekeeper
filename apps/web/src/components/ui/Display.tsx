@@ -134,7 +134,13 @@ function hash(s: string): number {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 }
-const COVER_MIX = ['var(--accent)', 'var(--secondary)', 'var(--info)', 'var(--violet)', '#000000'];
+const COVER_MIX = [
+  'var(--accent)',
+  'var(--secondary)',
+  'var(--info)',
+  'var(--violet)',
+  'var(--shade)',
+];
 
 /**
  * Cover art. Real art when the title has a linked cover; otherwise a generated cover: the category
@@ -170,7 +176,7 @@ export function Cover({
         height: px ? Math.round(px * 1.4) : undefined,
         borderRadius: radius,
         fontSize: px ? Math.max(10, Math.round(px * 0.34)) : undefined,
-        background: `radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(${angle}deg, ${color}, color-mix(in oklab, ${color} ${amount}%, ${mixWith}))`,
+        background: `radial-gradient(120% 80% at 20% 0%, var(--art-shine), transparent 55%), linear-gradient(${angle}deg, ${color}, color-mix(in oklab, ${color} ${amount}%, ${mixWith}))`,
         color: readableTextColor(color),
       }}
       aria-hidden="true"

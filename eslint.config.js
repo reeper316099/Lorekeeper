@@ -4,7 +4,15 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', 'private-fixtures/**', 'go/**', 'release-go/**'],
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      'private-fixtures/**',
+      'go/**',
+      'release-go/**',
+      'scratch/**',
+      'reference/**',
+    ],
   },
   js.configs.recommended,
   { languageOptions: { globals: globals.node } },

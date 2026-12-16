@@ -32,6 +32,10 @@ _Screenshots use generated sample data only._
 - **Export**: back to `.xlsx` in your original layout (colors, banner, dropdowns, round-trips losslessly), `.csv`, or a full
   JSON backup. Automatic snapshots on launch, before imports and before bulk deletes, with one-click restore.
 - **Keyboard first**: `⌘/Ctrl+K` palette, `/` search, `N` new, `J`/`K` move, `E` edit, `+`/`-` progress, `?` help.
+- **An old library at night.** The interface is styled as an arcane library: a leather rail, a wooden top bar,
+  vellum pages, brass trim and wax seals, set in Cinzel and EB Garamond (bundled, no network). Dark (candlelit) and light
+  (daylit) themes; the accent setting picks a metal or an ink. Textures and ornaments are decoration only and switch
+  off for high-contrast mode. See [docs/DESIGN.md](docs/DESIGN.md).
 - **Accessible**: WCAG 2 AA checked automatically in both themes on every screen, visible focus, focus-trapped dialogs,
   reduced-motion respected.
 
@@ -56,14 +60,15 @@ npm run dev            # Go API + web UI in a browser (http://127.0.0.1:5173)
 npm run build:desktop  # the desktop app -> release-go/lorekeeper
 ```
 
-| Script                      | What it does                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `npm test`                  | web + shared TypeScript unit tests (Vitest)                                      |
-| `npm run go:test`           | the Go tests (storage, API, import/export, AniList, search, desktop shell)       |
-| `npm run e2e`               | Playwright journey, accessibility and keyboard tests against the Go API server   |
-| `npm run verify`            | lint, typecheck, TypeScript tests, Go tests and e2e: the same checks CI runs     |
-| `npm run fixtures:generate` | writes the synthetic sample workbooks to `fixtures/synthetic/` (Go tests use it) |
-| `npm run screenshots`       | regenerates the images above                                                     |
+| Script                      | What it does                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| `npm test`                  | web + shared TypeScript unit tests (Vitest)                                            |
+| `npm run go:test`           | the Go tests (storage, API, import/export, AniList, search, desktop shell)             |
+| `npm run e2e`               | Playwright journey, accessibility and keyboard tests against the Go API server         |
+| `npm run verify`            | lint, typecheck, TypeScript tests, Go tests and e2e: the same checks CI runs           |
+| `npm run fixtures:generate` | writes the synthetic sample workbooks to `fixtures/synthetic/` (Go tests use it)       |
+| `npm run check:design`      | fails on colour literals outside the tokens, off-scale spacing or non-transform motion |
+| `npm run screenshots`       | regenerates the images above                                                           |
 
 `LOREKEEPER_SELFTEST=1 ./release-go/lorekeeper` starts the built app with a hidden window and checks the bridge, the API,
 cover images and full-screen support inside the real webview (exit code 0 means all passed).
@@ -77,7 +82,7 @@ and it reloads it; a broken edit is reported and ignored rather than loaded. See
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Data format](docs/DATA_FORMAT.md) · [AniList](docs/ANILIST.md) ·
-[Building & distributing](docs/DISTRIBUTION.md) · [Contributing](CONTRIBUTING.md)
+[Building & distributing](docs/DISTRIBUTION.md) · [Design](docs/DESIGN.md) · [Redesign notes](docs/arcane-library-redesign/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## Privacy
 

@@ -1,3 +1,4 @@
+// design-ok-file: default accent colour is data, not styling
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -89,6 +90,10 @@ interface UI {
   theme: 'dark' | 'light' | 'system';
   accent: string;
   density: 'comfortable' | 'compact';
+  /** Plain reading: flat panels, no textures, vignette, ornaments, glow or motion. */
+  plain: boolean;
+  /** Ambient light: a slow candle flicker behind the app. Ignored while plain is on. */
+  ambient: boolean;
   sidebarCollapsed: boolean;
   /** Mobile slide-over navigation (not persisted). */
   navOpen: boolean;
@@ -113,12 +118,21 @@ interface UI {
 
 let toastId = 1;
 
+/** Brass: the Arcane Library default accent. */
+export const DEFAULT_ACCENT = '#d2a24c';
+/** The previous default (ember). Saved settings that still hold it are upgraded to brass. */
+const OLD_DEFAULT_ACCENT = '#ff6b3d';
+/** True for the ember the server's settings.json still defaults to (compared case-insensitively). */
+export const isLegacyDefaultAccent = (c: string) => c.toLowerCase() === OLD_DEFAULT_ACCENT;
+
 export const useUI = create<UI>()(
   persist(
     (set) => ({
       theme: 'system',
-      accent: '#ff6b3d',
+      accent: DEFAULT_ACCENT,
       density: 'comfortable',
+      plain: false,
+      ambient: true,
       sidebarCollapsed: false,
       navOpen: false,
       route: 'library',
@@ -153,11 +167,20 @@ export const useUI = create<UI>()(
     }),
     {
       name: 'lorekeeper-ui',
+      version: 2,
+      // v1 -> v2: only the untouched old default accent moves to brass; a colour the user picked stays.
+      migrate: (persisted) => {
+        const s = (persisted ?? {}) as { accent?: string };
+        if (s.accent && isLegacyDefaultAccent(s.accent)) s.accent = DEFAULT_ACCENT;
+        return s as never;
+      },
       storage: safeStorage,
       partialize: (s) => ({
         theme: s.theme,
         accent: s.accent,
         density: s.density,
+        plain: s.plain,
+        ambient: s.ambient,
         sidebarCollapsed: s.sidebarCollapsed,
         route: s.route,
         view: s.view,

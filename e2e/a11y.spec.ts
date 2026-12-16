@@ -33,8 +33,14 @@ test.afterEach(() => {
 async function audit(app: E2EApp, page: Page, label: string) {
   await page.waitForTimeout(350); // let entrance animations settle
   // Contrast measured mid-fade is a false alarm (seen once on the AniList screen): wait for them to finish.
+  // (the ambient-light flicker repeats forever, so only finite animations can be waited for)
   await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
   );
   // The page's strict CSP (rightly) blocks injected <script> tags, so axe is injected out of band.
   if (!(await page.evaluate(() => 'axe' in window))) await app.injectScript(axeSource);
@@ -153,4 +159,22 @@ test('keyboard: skip link, focus is trapped in dialogs and restored, reduced mot
     () => parseFloat(getComputedStyle(document.querySelector('.btn')!).transitionDuration) * 1000,
   );
   expect(ms).toBeLessThan(1);
+});
+
+test('WCAG 2 AA audit with Plain reading on (dark and light)', async () => {
+  const { app, page } = await launch(s);
+  await importWorkbook(page, 'Watching_Tracker.xlsx');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('switch', { name: /Plain reading/ }).click();
+  for (const theme of ['Dark', 'Light']) {
+    await page.getByRole('button', { name: theme, exact: true }).click();
+    await go(page, 'Settings');
+    await audit(app, page, `plain ${theme} settings`);
+    await go(page, 'Dashboard');
+    await audit(app, page, `plain ${theme} dashboard`);
+    await go(page, 'Library');
+    await expect(page.locator('.trow').first()).toBeVisible();
+    await audit(app, page, `plain ${theme} library`);
+    await go(page, 'Settings');
+  }
 });
